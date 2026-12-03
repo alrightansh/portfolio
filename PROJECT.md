@@ -161,5 +161,6 @@ Publishing is a push to `main` (see `DEPLOY.md`).
 - `resume/resume.html` is the source; `node resume/build.cjs` renders `resume/Anshuman-Choudhary-Resume.pdf` (A4, Playwright).
 - It follows the content rules above: only facts from the site copy, plus the AI agents and LLM pipeline expertise the owner asked for.
 - Not linked from the site. To show a CV action, copy the PDF to `public/` and set `resume` in `src/data/site.js`.
-- Still missing (LinkedIn could not be read from the build environment): employment dates, earlier roles, degree names,
+- The owner asked for no "In development" tag on the resume's MCP entry (the site keeps its status labels).
+- Still missing (LinkedIn answers automated requests with a sign-in wall, even with the host allowed): employment dates, earlier roles, degree names,
   institutions and years, certification titles, email and phone.
