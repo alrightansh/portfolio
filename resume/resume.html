@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anshuman Choudhary · Resume</title>
+<style>
+  @font-face { font-family: "OG"; font-weight: 400; src: url("../public/fonts/OverusedGrotesk-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "OG"; font-weight: 500; src: url("../public/fonts/OverusedGrotesk-Medium.woff2") format("woff2"); }
+  @page { size: A4; margin: 14mm 15mm 13mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 400 9.4pt/1.42 "OG", "Helvetica Neue", Arial, sans-serif; color: #1c2530; }
+  a { color: inherit; text-decoration: none; }
+  header { border-bottom: 1.5pt solid #0f4c75; padding-bottom: 8pt; margin-bottom: 9pt; }
+  h1 { font-size: 23pt; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; color: #0b1622; }
+  .tag { font-size: 10.6pt; color: #0f4c75; font-weight: 500; margin-top: 3pt; }
+  .contact { margin-top: 5pt; font-size: 9pt; color: #45525f; }
+  .contact span + span::before { content: "·"; margin: 0 6pt; color: #9aa6b2; }
+  h2 { font-size: 8.6pt; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: #0f4c75;
+       border-bottom: 0.5pt solid #c9d3dc; padding-bottom: 2pt; margin: 11pt 0 5pt; break-after: avoid; }
+  h3 { font-size: 10.2pt; font-weight: 500; color: #0b1622; break-after: avoid; }
+  h3 .meta { font-weight: 400; color: #5a6875; font-size: 9pt; }
+  .role { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+  .role .when { font-size: 9pt; color: #5a6875; white-space: nowrap; }
+  .sub { color: #45525f; font-size: 9.2pt; margin-bottom: 2pt; }
+  ul { margin: 2pt 0 0 11pt; }
+  li { margin-bottom: 1.6pt; padding-left: 1pt; }
+  li::marker { color: #0f4c75; }
+  .item { margin-bottom: 6.5pt; break-inside: avoid; }
+  .skills { display: grid; grid-template-columns: 112pt 1fr; row-gap: 2.6pt; }
+  .skills dt { font-weight: 500; color: #0b1622; }
+  .skills dd { color: #1c2530; }
+  .st { font-size: 7.6pt; letter-spacing: 0.05em; text-transform: uppercase; color: #0f4c75; border: 0.5pt solid #9db8cc;
+        border-radius: 2pt; padding: 0 3pt; margin-left: 4pt; font-weight: 500; vertical-align: 1pt; }
+  b { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Anshuman Choudhary</h1>
+  <p class="tag">Geospatial Engineer · Enterprise GIS, Utility Networks, AI Agents and LLM Pipelines</p>
+  <p class="contact">
+    <span><a href="https://alrightansh.com">alrightansh.com</a></span>
+    <span><a href="https://www.linkedin.com/in/alrightansh/">linkedin.com/in/alrightansh</a></span>
+    <span><a href="https://github.com/alrightansh">github.com/alrightansh</a></span>
+  </p>
+</header>
+
+<h2>Profile</h2>
+<p>Geospatial data scientist at PwC on the first Esri Platinum team, working where enterprise GIS meets electric and gas
+utility networks: Smallworld to Esri migrations, the ArcGIS Utility Network, spatial data engineering and end-to-end
+automation. I use AI agents in daily engineering work and build LLM pipelines and agent tooling around GIS, including
+an MCP server that connects AI assistants to ArcGIS. Advanced degrees in Geography and Remote Sensing with ISRO–IIRS
+advanced certifications, and a habit of turning complex data into maps people can act on.</p>
+
+<h2>Core expertise</h2>
+<dl class="skills">
+  <dt>AI and LLM engineering</dt>
+  <dd>AI agents and agentic workflows · LLM pipelines · local LLMs · MCP servers and typed tool design · tool
+    orchestration · LLM integration with ArcGIS · AI-assisted development · human-in-the-loop guardrails</dd>
+  <dt>Enterprise GIS</dt>
+  <dd>ArcGIS Utility Network · ArcGIS Pro · ArcGIS Enterprise · enterprise geodatabase · GE Smallworld (migration
+    source) · electric and gas (UPDM) data models · asset packages and network rules · EAM platform integration</dd>
+  <dt>Spatial databases</dt>
+  <dd>PostgreSQL · PostGIS · SQL and spatial SQL · geometry processing · spatial indexing · query plans and tuning</dd>
+  <dt>GIS automation</dt>
+  <dd>Python · ArcPy · FME Workbench · ETL pipelines · CI/CD for migration runs · geoprocessing</dd>
+  <dt>Geospatial analytics</dt>
+  <dd>Power BI · remote sensing (Sentinel-1 SAR, Sentinel-2, MODIS) · airborne LiDAR · raster and vector analysis ·
+    DEM and terrain analysis · spatial modelling (RUSLE, AHP) · machine learning on imagery</dd>
+  <dt>Software and delivery</dt>
+  <dd>Team management · product development · Git · Docker · REST APIs · three.js and WebGL · Astro · Cloudflare Workers</dd>
+</dl>
+
+<h2>Professional experience</h2>
+<div class="item">
+  <div class="role"><h3>PwC <span class="meta">· Geospatial Data Scientist, Esri Platinum team</span></h3><span class="when">Present</span></div>
+  <ul>
+    <li>Delivered multiple iterations of bulk utility network migrations from legacy utility GIS (GE Smallworld) to Esri.</li>
+    <li>Enhance Esri Utility Network systems and how they are deployed across enterprise asset management (EAM) platforms.</li>
+    <li>Built automation end to end: Python, FME and CI/CD pipelines that turn months of migration work into repeatable runs.</li>
+    <li>Work across electric and gas (UPDM) data models, asset packages and rule bases, including subnetworks and validation.</li>
+    <li>Engineer the spatial data behind the migrations with PostgreSQL, PostGIS and the enterprise geodatabase.</li>
+    <li>Shape network data into SQL reporting layers and Power BI, such as overhead and underground mileage by asset class.</li>
+    <li>Team management and product development, from first prototype to production.</li>
+  </ul>
+</div>
+
+<h2>AI, agents and LLM projects</h2>
+<div class="item">
+  <h3>MCP server for ArcGIS <span class="st">In development</span></h3>
+  <p class="sub">AI assistants that query and inspect an ArcGIS Utility Network through typed tools.</p>
+  <ul>
+    <li>Tools to query utility assets, read attributes, inspect geometry, run spatial queries and inspect network
+      properties, returning structured results with feature IDs and source layers; traces and validation planned.</li>
+    <li>Designed for safe agent use: a fixed set of typed operations with validated parameters, read before write,
+      edits only in versioned workflows with human approval, and every call under the caller's own ArcGIS identity.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>gispost <span class="meta">· local-LLM pipeline</span></h3>
+  <ul><li>A pipeline on a local LLM that reads new GIS research every morning.</li></ul>
+</div>
+<div class="item">
+  <h3>MakeMeDizzy <span class="meta">· <a href="https://makemedizzy.alrightansh.com/">makemedizzy.alrightansh.com</a></span></h3>
+  <ul><li>A self-governing quant desk: regime detection, walk-forward tests and risk gates.</li></ul>
+</div>
+
+<h2>Geospatial projects and research</h2>
+<div class="item">
+  <h3>Utilities in 3D <span class="meta">· power lines, trees and sewers from airborne LiDAR · Wierden, the Netherlands</span></h3>
+  <ul>
+    <li>Processed 22.1 million AHN6 laser returns over 0.75 km² crossed by a 380 kV and a 110 kV line; fitted a hanging
+      parabola to each of 42 wires, with 61.5% of wire returns within 25 cm of a fitted wire.</li>
+    <li>Measured tree clearance (4,682 tree returns within 5 m of a wire, the nearest 2.2 m) and mapped 12.7 km of sewer
+      with 292 manholes at recorded levels and flow direction. Python (laspy, numpy, scipy, pyproj), GWSW, OpenStreetMap.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>Neugal watershed <span class="meta">· dissertation · soil erosion risk with RUSLE, AHP and GIS · Palampur, Himachal Pradesh</span></h3>
+  <ul>
+    <li>Modelled annual soil loss over 573.6 km² of Himalayan slopes (562 m to 4,749 m) with RUSLE, ranked risk with AHP,
+      traced streams from the DEM with D8 flow directions and mapped plant cover from Sentinel-2 at 98% accuracy.</li>
+    <li>Found 1,047.66 t/ha a year lost on average, 82 villages on or beside high-risk ground and 201 km of road across it.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>Sun and wind <span class="meta">· solar and wind hotspots in North India</span></h3>
+  <ul>
+    <li>Screened ten states and union territories (898,496 km², 1 km grid) for utility-scale sites using land cover,
+      slope, elevation, protected areas and AHP-weighted suitability (consistency ratios 0.013 and 0.015).</li>
+    <li>Identified 36 solar hotspots (297 GW) and 13 wind hotspots (72 GW), 9 suiting hybrid parks; 99% of the solar
+      lies within 10 km of a 220 kV+ line.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>Himachal from orbit <span class="meta">· forests, snow, floods and landslides from satellite data</span></h3>
+  <ul>
+    <li>Analysed 55,673 km² with Sentinel-1, Sentinel-2, MODIS, Hansen Global Forest Change and CHIRPS: forest loss by
+      district and slope, a MODIS snow climatology with Mann-Kendall tests and Sen's slope, and Sentinel-1 flood mapping
+      with an Otsu threshold.</li>
+    <li>Trained a random forest on 15 factors for landslide susceptibility (AUC 0.78 on 2025's landslides, unseen in
+      training); mapped 17.2 km² of floodwater and 20.3 km of flooded road on 22 August 2023, written out for PostGIS.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>alrightansh.com and Paper Peaks <span class="meta">· 3D on the web</span></h3>
+  <ul>
+    <li>A scroll-driven three.js flight over real elevation with four map stops built from open data, on Astro and
+      Cloudflare Workers under a strict Content Security Policy. Paper Peaks raises vintage survey sheets into 3D terrain.</li>
+  </ul>
+</div>
+
+<h2>Education and certifications</h2>
+<div class="item">
+  <h3>Advanced degrees in Geography and Remote Sensing</h3>
+  <ul>
+    <li>Dissertation: soil erosion risk in the Neugal watershed with RUSLE, AHP and GIS.</li>
+    <li>ISRO–IIRS advanced certifications in remote sensing.</li>
+  </ul>
+</div>
+
+</body>
+</html>
