@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anshuman Choudhary · Resume · Remote Sensing Scientist</title>
+<style>
+  @font-face { font-family: "OG"; font-weight: 400; src: url("../../../public/fonts/OverusedGrotesk-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "OG"; font-weight: 500; src: url("../../../public/fonts/OverusedGrotesk-Medium.woff2") format("woff2"); }
+  @page { size: A4; margin: 13mm 15mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 400 9.3pt/1.42 "OG", "Helvetica Neue", Arial, sans-serif; color: #26303b; }
+  a { color: inherit; text-decoration: none; }
+  b { font-weight: 500; }
+  header { margin-bottom: 4pt; }
+  h1 { font-size: 25pt; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; color: #0b1622; }
+  .tag { font-size: 11pt; color: #0f4c75; font-weight: 500; margin-top: 4pt; }
+  .contact { margin-top: 6pt; font-size: 9.2pt; color: #4d5a67; }
+  .contact span + span::before { content: "|"; margin: 0 8pt; color: #b7c1cb; }
+  section { display: grid; grid-template-columns: 80pt 1fr; column-gap: 12pt; border-top: 0.6pt solid #cfd8e0;
+            padding-top: 7pt; margin-top: 8pt; }
+    h2 { font-size: 8.4pt; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #0f4c75; line-height: 1.5; padding-top: 1pt; }
+  h3 { font-size: 10.4pt; font-weight: 500; color: #0b1622; line-height: 1.35; }
+  .sub { color: #5a6875; font-size: 9pt; margin-bottom: 1pt; }
+  .role { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+  .when { font-size: 9.2pt; color: #5a6875; white-space: nowrap; }
+  ul { margin: 2pt 0 0 10pt; }
+  li { margin-bottom: 1.2pt; padding-left: 2pt; }
+  li::marker { color: #8aa3b6; font-size: 8pt; }
+  .item { break-inside: avoid; }
+  .item + .item { margin-top: 6.5pt; }
+  .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 5pt 18pt; }
+  .skills dt { font-weight: 500; color: #0b1622; font-size: 9.8pt; }
+  .skills dd { color: #3a4652; font-size: 9.2pt; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Anshuman Choudhary</h1>
+  <p class="tag">Remote Sensing and Geospatial Data Scientist</p>
+  <p class="contact">
+    <span><a href="https://alrightansh.com">alrightansh.com</a></span>
+    <span><a href="https://www.linkedin.com/in/alrightansh/">linkedin.com/in/alrightansh</a></span>
+    <span><a href="https://github.com/alrightansh">github.com/alrightansh</a></span>
+  </p>
+</header>
+<section>
+<h2>Profile</h2>
+<div>
+<p>Geospatial data scientist with advanced degrees in Geography and Remote Sensing and ISRO–IIRS advanced
+certifications. I build remote sensing products from Sentinel-1 SAR, Sentinel-2, MODIS and LiDAR to measure landscape
+change and the effects of extreme events: floods, forest loss, snow trends, landslides and soil erosion, from
+watershed to regional scale. I apply machine learning to imagery, state the data, method and limits of every result,
+and turn the analysis into maps and figures people can act on. Currently at PwC on the first Esri Platinum team.</p>
+</div>
+</section>
+
+<section>
+<h2>Core expertise</h2>
+<div>
+<dl class="skills">
+  <div><dt>Remote sensing</dt>
+  <dd>Sentinel-1 SAR, Sentinel-2, MODIS, airborne LiDAR, land use and land cover mapping, change detection, time-series analysis, flood mapping</dd></div>
+  <div><dt>Machine learning and statistics</dt>
+  <dd>Random forest, machine learning on imagery, Mann-Kendall tests and Sen's slope, Otsu thresholding, accuracy assessment (AUC, kappa), AHP</dd></div>
+  <div><dt>GIS and spatial analysis</dt>
+  <dd>ArcGIS Pro, ArcGIS Enterprise, raster and vector analysis, DEM and terrain analysis, D8 drainage, RUSLE, PostGIS and spatial SQL</dd></div>
+  <div><dt>Environmental datasets</dt>
+  <dd>CHIRPS rainfall, Hansen Global Forest Change, JRC Global Surface Water, ESA WorldCover, Copernicus GLO-30, SRTM, RGI 7.0 glaciers</dd></div>
+  <div><dt>Code and reproducibility</dt>
+  <dd>Python (numpy, scipy, laspy, pyproj), ArcPy, SQL, FME, Git version control, CI/CD pipelines, Docker, technical documentation</dd></div>
+  <div><dt>Communication and tooling</dt>
+  <dd>Cartography, maps and figures, interactive 3D (three.js), AI agents and LLM pipelines for research workflows, team management</dd></div>
+</dl>
+</div>
+</section>
+
+<section>
+<h2>Remote sensing research</h2>
+<div>
+<div class="item">
+  <h3>Himachal from orbit</h3>
+  <p class="sub">Forests, snow, floods and landslides from satellite data · Himachal Pradesh, 55,673 km²</p>
+  <ul>
+    <li>Mapped the floods of 22 August 2023 from Sentinel-1 SAR with an Otsu threshold: 17.2 km² of floodwater and 20.3 km of road under water. Compared radar and optical extents (kappa 0.52) and reported the disagreement as a limit.</li>
+    <li>Measured 25 years of forest change from Hansen Global Forest Change by district and slope: 62.6 km² lost since 2000, 0.46% of the forest standing then.</li>
+    <li>Built a monthly MODIS snow climatology and tested it with Mann-Kendall and Sen's slope: no significant basin-wide trend, except the Parbati in late summer.</li>
+    <li>Trained a random forest on 15 factors for landslide susceptibility, reaching AUC 0.78 on 2025's landslides, which were held out of training.</li>
+    <li>Integrated CHIRPS rainfall, JRC Global Surface Water, ESA WorldCover, RGI 7.0 glaciers and Copernicus GLO-30 with the new products, and wrote flood outlines, flooded roads and counts out for PostGIS for planners and relief teams.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>Neugal watershed</h3>
+  <p class="sub">Dissertation · soil erosion risk with RUSLE, AHP and GIS · Palampur, Himachal Pradesh</p>
+  <ul>
+    <li>Modelled annual soil loss over 573.6 km² of Himalayan slopes (562 m to 4,749 m) with RUSLE, ranked risk from low to critical with AHP, and traced streams from the SRTM DEM with D8 flow directions.</li>
+    <li>Mapped plant cover from Sentinel-2 at 98% accuracy. Found 1,047.66 t/ha a year lost on average, with 82 villages and 201 km of road on or beside high-risk ground.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>Sun and wind</h3>
+  <p class="sub">Solar and wind hotspots in North India · regional scale</p>
+  <ul>
+    <li>Screened ten states and union territories (898,496 km², 1 km grid) with Global Solar Atlas, Global Wind Atlas, ESA WorldCover and SRTM, using AHP-weighted suitability (consistency ratios 0.013 and 0.015).</li>
+    <li>Identified 36 solar hotspots (297 GW) and 13 wind hotspots (72 GW), with 99% of the solar within 10 km of a 220 kV+ line.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>Utilities in 3D</h3>
+  <p class="sub">Airborne LiDAR · Wierden, the Netherlands</p>
+  <ul>
+    <li>Processed 22.1 million AHN6 laser returns over 0.75 km², separated vegetation from terrain and structures, and measured tree clearance to power lines with Python (laspy, numpy, scipy, pyproj).</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Experience</h2>
+<div>
+<div class="item">
+  <div class="role"><h3>Geospatial Data Scientist</h3><span class="when">Present</span></div>
+  <p class="sub">PwC, Esri Platinum team</p>
+  <ul>
+    <li>Delivered multiple iterations of bulk utility network migrations to the ArcGIS Utility Network.</li>
+    <li>Built Python, FME and CI/CD pipelines that turn months of migration work into repeatable, documented runs.</li>
+    <li>Engineer the spatial data behind the work with PostgreSQL, PostGIS and the enterprise geodatabase, and shape it into SQL reporting layers and Power BI.</li>
+    <li>Team management and product development, from first prototype to production.</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Research tooling</h2>
+<div>
+<div class="item">
+  <h3>gispost</h3>
+  <p class="sub">Local-LLM pipeline</p>
+  <ul>
+    <li>A pipeline on a local LLM that reads new GIS research every morning, used to keep up with the literature.</li>
+  </ul>
+</div>
+<div class="item">
+  <h3>MCP server for ArcGIS</h3>
+  <p class="sub">AI agents for GIS</p>
+  <ul>
+    <li>Typed tools that let AI assistants query and inspect ArcGIS data, returning results with feature IDs and source layers so each claim can be checked.</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Education</h2>
+<div>
+<div class="item">
+  <h3>Advanced degrees in Geography and Remote Sensing</h3>
+  <ul>
+    <li>Dissertation: soil erosion risk in the Neugal watershed with RUSLE, AHP and GIS.</li>
+    <li>ISRO–IIRS advanced certifications in remote sensing.</li>
+  </ul>
+</div>
+</div>
+</section>
+
+
+</body>
+</html>

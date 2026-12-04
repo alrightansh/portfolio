@@ -164,3 +164,7 @@ Publishing is a push to `main` (see `DEPLOY.md`).
 - The owner asked for no "In development" tag on the resume's MCP entry (the site keeps its status labels).
 - Still missing (LinkedIn answers automated requests with a sign-in wall, even with the host allowed): employment dates, earlier roles, degree names,
   institutions and years, certification titles, email and phone.
+- Job-specific versions live in `resume/jobs/<job>/` (`resume.html`, `cover-letter.html` and their PDFs), built with
+  `node resume/build.cjs <input.html> <output.pdf>`. They reuse the main resume's styles and the same content rules.
+  - `cherokee-remote-sensing`: Postdoctoral Remote Sensing Scientist, Cherokee Federal, Lafayette LA (LinkedIn job 4478159146).
+    Leads with the remote sensing research. It makes no claim of a doctorate, coastal wetland work, publications or FGDC metadata.
