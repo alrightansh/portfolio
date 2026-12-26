@@ -64,6 +64,22 @@ no stop stalls on first view.
 Baseline (live, 26 Dec 2026, before Phase 0): 41.5 MB before the hero was usable, 9 to 13 draw calls per frame,
 116 MB JS heap after a full flight. Frame rate cannot be measured in the cloud container (software GPU).
 
+## Engine core (Phase 1): `src/engine/`, no scene knowledge
+
+| Module | What it does |
+|---|---|
+| `clock.js` | Fixed 1/60 s step with accumulator, max 4 substeps a frame, alpha for interpolation. The scroll flight (`stepFlight` in `main.js`) runs on it, so it moves the same at 30, 60 and 144 fps. |
+| `quality.js` | Tiers low / medium / high from measured frame time: 1 s over budget steps down, 5 s under 75% of budget steps up. Budget 60 fps (laptop, desktop), 30 fps (coarse pointer). Tiers set the render scale 0.7 / 0.85 / 1. |
+| `stateMachine.js` | `boot → hero → cruise ⇄ freeFlight → approach → inspect → depart`. Mirrored to `body[data-flight]`. freeFlight is wired in Phase 2. |
+| `input.js` | Actions (pitch, roll, throttle, interact, exit) from keyboard, a touch virtual stick and gamepads, with dead zone and response curve. Not enabled until free flight exists. |
+| `physics.js` | Rapier 0.21 (`@dimforge/rapier3d-compat`, pinned), imported only when first used; heightfield colliders. Needs `'wasm-unsafe-eval'` in script-src once something loads it. |
+| `xpbd.js` | XPBD ropes and cloth (distance constraints, compliance, substeps) and a catenary solver. |
+| `gpuSim.js` | Ping-pong render targets for grid simulations, float where renderable, else half float. |
+| `debug.js` | `?debug`: fps, CPU ms, GPU ms (timer query, where available), draw calls, triangles, geometries/textures, heap, tier, state; `tune()` sliders. Separate chunk plus `/debug.css`. |
+
+Tests: `npm test` (node:test): fixed-step determinism at 30/60/144 fps, stall cap, rope length (< 0.5%) and catenary
+sag (< 3%), quality tier timing, state edges, input curve, a Rapier ball resting on a heightfield.
+
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

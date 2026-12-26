@@ -1,0 +1,6 @@
+/* the ?debug overlay (src/engine/debug.js) */
+.debug-panel { position: fixed; z-index: 200; left: 12px; top: 64px; padding: 10px 12px; background: rgba(7, 9, 15, 0.82);
+  color: #9fe3c9; font: 12px/1.5 ui-monospace, monospace; border: 1px solid rgba(159, 227, 201, 0.3); pointer-events: auto; }
+.debug-panel pre { margin: 0; font: inherit; }
+.debug-panel label { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.debug-panel input { width: 120px; }

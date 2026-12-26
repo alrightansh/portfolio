@@ -11,6 +11,9 @@ import { createEnergy, ENERGY_STAGES, energyStageOf } from "./energy.js";
 import { createHimachal, HIMACHAL_STAGES, himachalStageOf, himachalSubOf } from "./himachal.js";
 import { createLidar, LIDAR_STAGES, lidarStageOf, lidarSubOf } from "./lidar.js";
 import { STATIONS, OUTRO } from "./content.js";
+import { createClock } from "../engine/clock.js";
+import { createQuality } from "../engine/quality.js";
+import { createStateMachine } from "../engine/stateMachine.js";
 
 const FONT = "'Overused Grotesk', system-ui, sans-serif";
 const INTRO_MS = 3500;
@@ -228,46 +231,40 @@ $("audioBtn").addEventListener("click", () => {
   $("eq").classList.toggle("on", on);
 });
 
-// ---------------- adaptive render scale ----------------
-// Watches the frame time. A run of slow frames steps the render scale down; a long run of fast ones steps it back up,
-// so a phone or an older laptop trades a little sharpness for a smooth flight instead of dropping frames.
-const SLOW_MS = 28, FAST_MS = 18;
-let scale = 1, ema = 16.7, slowRun = 0, fastRun = 0, lastChange = 0;
-function adapt(raw, now) {
-  if (raw > 250) return; // a hidden tab or a stall, not a steady rate
-  ema += (raw - ema) * 0.1;
-  slowRun = ema > SLOW_MS ? slowRun + 1 : 0;
-  fastRun = ema < FAST_MS ? fastRun + 1 : 0;
-  if (now - lastChange < 1500) return;
-  let next = scale;
-  if (slowRun > 90) next = Math.max(0.85, scale - 0.075);
-  else if (fastRun > 180 && scale < 1) next = Math.min(1, scale + 0.075);
-  if (next !== scale) { scale = next; world.setScale(scale); lastChange = now; slowRun = fastRun = 0; }
+// ---------------- quality, clock, flight state ----------------
+// Quality tiers from the measured frame time (engine/quality.js): over budget for 1 s steps down, comfortably under
+// for 5 s steps up. Budget: 60 fps on laptops and desktops, 30 fps on phones. Tiers set the render scale.
+const COARSE = matchMedia("(pointer: coarse)").matches;
+const TIER_SCALE = { high: 1, medium: 0.85, low: 0.7 };
+const quality = createQuality({ budgetMs: COARSE ? 1000 / 30 : 1000 / 60, onChange: (t) => world.setScale(TIER_SCALE[t]) });
+// Motion advances in fixed 1/60 s steps (engine/clock.js), so the flight feels the same at 30, 60 or 144 fps.
+const clock = createClock({ step: 1 / 60, maxSub: 4 });
+// boot -> hero -> cruise -> approach -> inspect -> depart -> cruise (freeFlight arrives with the craft)
+const machine = createStateMachine("boot");
+machine.on((to) => { document.body.dataset.flight = to; });
+let debug = null;
+if (new URLSearchParams(location.search).has("debug")) {
+  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/debug.css" }));
+  import("../engine/debug.js").then(({ createDebug }) => { debug = createDebug({ renderer: world.renderer, quality, machine }); });
 }
 
 // ---------------- frame loop ----------------
 const orbit = { pitch: 0, yaw: 0, pitchT: 0, yawT: 0, active: false };
 const vel = { last: 0, base: 0, fx: 0, kick: 0 };
 const CALM_RATE = 3; // per second, how fast the ambient field dims and returns around a map stop
-let introStart = -1, last = performance.now(), hintState = "", calm = 0, heroLive = true, stopTick = 0;
-
-function frame(now) {
-  const raw = now - last;
-  const dt = Math.min(raw / 1000, 0.05);
-  if (introDone) adapt(raw, now);
-  last = now;
-  const il = introStart < 0 ? 0 : Math.min((now - introStart) / INTRO_MS, 1);
-  const intro = { linear: il, eased: 1 - Math.pow(1 - il, 3) };
-
+let introStart = -1, last = performance.now(), hintState = "", calm = 0, heroLive = true, stopTick = 0, prevSmooth = 0;
+// One fixed physics step of the scroll flight: the fling decays, the camera eases towards the target, and the
+// scroll-speed kick and orbit settle. All rates were tuned per 60 fps frame, which is now exactly one step.
+function stepFlight(h) {
   if (!drag && Math.abs(fling) > 5) {
-    target = Math.max(0, Math.min(MAX_SCROLL, target + fling * dt));
-    fling *= Math.exp(-FLING_FRICTION * dt);
+    target = Math.max(0, Math.min(MAX_SCROLL, target + fling * h));
+    fling *= Math.exp(-FLING_FRICTION * h);
   }
+  prevSmooth = smooth;
   if (REDUCED) smooth = target; // reduced motion: cut, never fly
   else smooth += (target - smooth) * 0.08;
-  const w = -distFor(smooth);
-  const travelled = -w / K;
-  let x = Math.abs(travelled - vel.last);
+  const travelled = distFor(smooth) / K;
+  const x = Math.abs(travelled - vel.last);
   vel.last = travelled;
   vel.base += (x - vel.base) * 0.04;
   // reduced motion: no camera roll or zoom kick on fast scrolls
@@ -276,6 +273,34 @@ function frame(now) {
   const rate = orbit.active ? 0.05 : 0.02;
   orbit.pitch += (orbit.pitchT - orbit.pitch) * rate;
   orbit.yaw += (orbit.yawT - orbit.yaw) * rate;
+}
+
+// Flight state from where the camera is: near a map stop is approach, its pinned stretch is inspect.
+function flightState(camZ, pinned) {
+  if (!introDone) return;
+  const st = machine.state;
+  const nearStop = STOP_DEFS.some((d) => camZ < d.z + P.researchView + 4 && camZ > d.z - 2);
+  if (st === "hero" && smooth > 40) machine.go("cruise");
+  else if (st === "cruise" && smooth <= 40) machine.go("hero");
+  else if ((st === "cruise" || st === "depart") && nearStop) machine.go("approach");
+  else if (st === "approach" && pinned) machine.go("inspect");
+  else if (st === "approach" && !nearStop) machine.go("cruise");
+  else if (st === "inspect" && !pinned) machine.go("depart");
+  else if (st === "depart" && !nearStop) machine.go(smooth <= 40 ? "hero" : "cruise");
+}
+function frame(now) {
+  const raw = now - last;
+  const dt = Math.min(raw / 1000, 0.05);
+  if (debug) debug.begin();
+  if (introDone) quality.sample(raw);
+  machine.update(dt);
+  last = now;
+  const il = introStart < 0 ? 0 : Math.min((now - introStart) / INTRO_MS, 1);
+  const intro = { linear: il, eased: 1 - Math.pow(1 - il, 3) };
+
+  const alpha = clock.tick(raw / 1000, stepFlight);
+  const drawn = prevSmooth + (smooth - prevSmooth) * alpha; // interpolated between the last two steps
+  const w = -distFor(drawn);
 
   const ambientDt = motionPaused ? 0 : dt; // paused: the terrain, dust and stations hold still
   const { camZ, tunnel, time } = world.update(ambientDt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm }, intro);
@@ -290,6 +315,7 @@ function frame(now) {
     hud.place(stop.overlay(world.camera));
   }
   calm += ((pinned ? 1 : 0) - calm) * Math.min(1, dt * CALM_RATE); // read by the next frame's world.update
+  flightState(camZ, pinned);
 
   // cat orbits the MakeMeDizzy wall
   const catK = Math.max(0, 1 - Math.abs(camZ - dizzyZ - 2.5) / 3.2);
@@ -299,11 +325,11 @@ function frame(now) {
   cat.position.y = 1.2 + Math.sin(time * 1.3) * 0.05;
 
   // hero drifts apart as the flight begins
-  if (smooth < 1400 || heroLive) { // past it, the hero stays faded: no style writes every frame
-    heroLive = smooth < 1400;
-    const hk = Math.min(1, smooth / 700);
-    heroA.style.transform = `translateX(${(smooth * 0.9).toFixed(1)}px)`;
-    heroB.style.transform = `translateX(${(-smooth * 0.9).toFixed(1)}px)`;
+  if (drawn < 1400 || heroLive) { // past it, the hero stays faded: no style writes every frame
+    heroLive = drawn < 1400;
+    const hk = Math.min(1, drawn / 700);
+    heroA.style.transform = `translateX(${(drawn * 0.9).toFixed(1)}px)`;
+    heroB.style.transform = `translateX(${(-drawn * 0.9).toFixed(1)}px)`;
     document.body.style.setProperty("--hero-fade", String(1 - hk));
   }
 
@@ -327,6 +353,7 @@ function frame(now) {
   updateOutro(camZ, now, dt);
 
   world.render();
+  if (debug) debug.end(raw);
   requestAnimationFrame(frame);
 }
 
@@ -428,6 +455,7 @@ async function boot() {
   document.documentElement.classList.remove("no-flight"); // a slow start tripped a timer, but the flight is here now
   introStart = performance.now();
   booted = true;
+  machine.go("hero");
   heroChars.forEach(show);
   leftHint(START_HINT); hintState = START_HINT;
   audioLabel("Audio off");
