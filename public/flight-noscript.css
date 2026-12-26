@@ -1,0 +1,3 @@
+/* Without JavaScript the home page shows its plain version (#fallback) instead of the loader. */
+#loader, #scene { display: none !important; }
+#fallback { display: block !important; position: fixed; inset: 0; z-index: 100; overflow: auto; background: #07090f; }

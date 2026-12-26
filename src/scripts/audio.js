@@ -90,6 +90,11 @@ export function createAmbience() {
 
   return {
     get on() { return on; },
+    // the tab is hidden: suspend the context without changing the on/off choice
+    sleep(hidden) {
+      if (!ctx || !on) return;
+      if (hidden) ctx.suspend(); else ctx.resume();
+    },
     toggle() {
       on = !on;
       if (on && !ctx) build();

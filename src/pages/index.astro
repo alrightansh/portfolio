@@ -2,6 +2,19 @@
 // The state of alrightansh: a flight over a living contour field into the void.
 import "../styles/base.css";
 import { PERSON, LINKS } from "../data/site.js";
+import { STATIONS } from "../scripts/content.js";
+
+// The plain version (#fallback): every stop as real HTML, for no WebGL, a stalled start, no JavaScript and readers.
+const MAP_STOPS = {
+  "utilities-in-3d": { text: "Power lines, trees and sewers of a Dutch town, from airborne LiDAR and open data.", href: "/work/utilities-in-3d/", link: "Read the case study" },
+  "neugal": { text: "Soil erosion risk in a Himalayan watershed with RUSLE, AHP and GIS.", href: "/work/research/#neugal", link: "Read the research" },
+  "sun-and-wind": { text: "Solar and wind hotspots across India's Northern grid region.", href: "/work/research/#energy", link: "Read the research" },
+  "himachal-from-orbit": { text: "Forests, snow, floods and landslides in Himachal Pradesh, from satellite data.", href: "/work/research/#himachal", link: "Read the research" },
+};
+const plain = STATIONS.map((s) => {
+  const m = MAP_STOPS[s.id];
+  return { id: s.id, title: s.title, text: m ? m.text : s.caption || s.post || "", href: m ? m.href : s.href, link: m ? m.link : (s.linkText || "").replace(/\s*[→↗]\s*$/, "") };
+});
 
 const ld = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "alrightansh", url: "https://alrightansh.com/" },
@@ -59,8 +72,9 @@ const ld = [
       justify-content: space-between; padding: 30px var(--pad); pointer-events: none; }
     .top-r { display: flex; align-items: center; gap: 36px; }
     #workLink { pointer-events: auto; }
-    #audioBtn { pointer-events: auto; cursor: pointer; display: inline-flex; gap: 10px; align-items: center;
+    #audioBtn, #motionBtn { pointer-events: auto; cursor: pointer; display: inline-flex; gap: 10px; align-items: center;
       background: none; border: 0; color: inherit; font: inherit; padding: 0; }
+    #audioBtn:focus-visible, #motionBtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
     .eq { display: inline-flex; gap: 3px; align-items: center; height: 12px; }
     .eq i { width: 3px; height: 3px; border-radius: 2px; background: var(--fg); }
     .eq.on i { animation: eq 0.9s ease-in-out infinite alternate; }
@@ -217,9 +231,22 @@ const ld = [
       font-size: 14px; letter-spacing: 0.02em; text-transform: uppercase; border-bottom: 1px solid currentColor;
       opacity: 0; pointer-events: none; transition: opacity 360ms ease 200ms, color 0.35s ease; }
     #outroWork:hover { color: var(--accent); }
-    .noscript { position: fixed; z-index: 99; left: var(--pad); right: var(--pad); bottom: 40px; margin: 0; font-size: 14px;
-      letter-spacing: 0.02em; text-transform: uppercase; }
-    .noscript a { border-bottom: 1px solid currentColor; }
+    /* the plain version: hidden while the flight runs, shown by .no-flight (main.js, fallback.js) or without script */
+    #fallback { display: none; }
+    .no-flight #fallback { display: block; position: fixed; inset: 0; z-index: 100; overflow: auto; background: var(--bg); color: var(--fg); }
+    .no-flight #loader, .no-flight #scene { display: none; }
+    .fb-wrap { max-width: 760px; margin: 0 auto; padding: 72px var(--pad) 96px; }
+    .fb-kicker { margin: 0; font-size: 18px; } .fb-kicker b { font-weight: 500; }
+    .fb-title { margin: 48px 0 0; font-weight: 400; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -0.02em; color: #fff; }
+    .fb-lead { margin: 24px 0 0; font-size: 19px; line-height: 1.5; }
+    .fb-note { margin: 16px 0 0; font-size: 14px; color: var(--dim); }
+    .fb-work { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 32px 0 0; }
+    #fallback a { color: var(--accent); border-bottom: 1px solid currentColor; }
+    .fb-stops { list-style: none; margin: 56px 0 0; padding: 0; }
+    .fb-stops li { padding: 24px 0; border-top: 1px solid rgba(210, 228, 242, 0.14); }
+    .fb-stops h3 { margin: 0; font-weight: 400; font-size: 24px; color: #fff; }
+    .fb-stops p { margin: 8px 0 12px; line-height: 1.55; color: var(--dim); }
+    .fb-foot { margin: 48px 0 0; }
 
     /* station ticks: base styles in styles/base.css */
 
@@ -261,7 +288,7 @@ const ld = [
       #outroBtn { top: 62%; padding: 16px 38px; }
       #outroWork { top: calc(62% + 100px); font-size: 12px; white-space: nowrap; }
       .top-r { flex: 1; justify-content: space-between; }
-      .noscript { bottom: var(--bottom); font-size: 12px; }
+
       #ticks { height: 56px; bottom: env(safe-area-inset-bottom); }
       #loaderPct { bottom: var(--bottom); }
 
@@ -305,13 +332,39 @@ const ld = [
   </div>
 
   <div id="bar" aria-hidden="true"></div>
-  <noscript><p class="noscript">The flight needs JavaScript. <a href="/work/">Read the work instead</a></p></noscript>
+  <noscript><link rel="stylesheet" href="/flight-noscript.css" /></noscript>
+  <script src="/fallback.js" defer></script>
+
+  <main id="fallback" aria-labelledby="fb-title">
+    <div class="fb-wrap">
+      <p class="fb-kicker"><b>alright</b>ansh</p>
+      <h2 class="fb-title" id="fb-title">Anshuman Choudhary</h2>
+      <p class="fb-lead">Geospatial engineer from Himachal Pradesh. I migrate utility networks to Esri, engineer the spatial data
+        behind them, read the planet from satellites, and tell great stories from complex data through maps.</p>
+      <p class="fb-note">This is the plain version of the page. The 3D flight needs JavaScript and WebGL, and could not start here.</p>
+      <nav class="fb-work" aria-label="Case studies">
+        <a href="/work/">Work and experience</a><a href="/work/utility-network/">Utility networks</a>
+        <a href="/work/utilities-in-3d/">Utilities in 3D</a><a href="/work/ai/">AI meets GIS</a><a href="/work/research/">Research</a>
+      </nav>
+      <ol class="fb-stops">
+        {plain.map((s) => (
+          <li>
+            <h3>{s.title}</h3>
+            {s.text && <p>{s.text}</p>}
+            {s.href && <a href={s.href}>{s.link || "Open"} <span aria-hidden="true">→</span></a>}
+          </li>
+        ))}
+      </ol>
+      <p class="fb-foot"><a href={LINKS.linkedin} rel="noopener">Say hello on LinkedIn</a></p>
+    </div>
+  </main>
 
   <header class="top">
     <span class="caps" id="hint"></span>
     <a class="logo" href="/" aria-label="alrightansh home"><b>alright</b>ansh</a>
     <div class="top-r">
       <a class="caps" id="workLink" href="/work/" data-reveal="Work" aria-label="Work: case studies, experience and skills">Work</a>
+      <button class="caps" id="motionBtn" type="button" aria-pressed="true"><span id="motionLabel"></span></button>
       <button class="caps" id="audioBtn" type="button" aria-label="Toggle ambient audio">
         <span id="audioLabel"></span><span class="eq" id="eq"><i></i><i></i><i></i></span>
       </button>

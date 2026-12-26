@@ -19,7 +19,14 @@ const START_HINT = matchMedia("(pointer: coarse)").matches ? "Swipe to dive in" 
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("scene");
-const world = createWorld(canvas);
+// Without WebGL there is no flight: show the page's plain-HTML version (#fallback) instead of a loader stuck at 0%.
+document.documentElement.classList.add("flight-started");
+function noFlight(reason) {
+  console.warn("Showing the plain version of the page:", reason);
+  document.documentElement.classList.add("no-flight");
+}
+let world;
+try { world = createWorld(canvas); } catch (err) { noFlight(err); throw err; }
 const audio = createAmbience();
 
 // ---------------- stations ----------------
@@ -30,7 +37,7 @@ const defs = STATIONS.map((s) => isMapStop(s) ? { kind: "none" } : s.glass
   ? { kind: "glass", texture: s.glass === "dizzy" ? dizzyTexture() : tex(s.glass) }
   : { kind: "glyph", glyph: s.glyph, height: s.glyphHeight });
 let stations = null;
-const stops = []; // map stops once loaded: { stop, hud }
+const stops = []; // map stops once loaded: { stop, hud, key }
 
 const cat = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28),
   new THREE.MeshBasicMaterial({ map: catTexture(), transparent: true, side: THREE.DoubleSide, opacity: 0 }));
@@ -146,9 +153,21 @@ function updateOutro(camZ, now, dt) {
 // ---------------- input: virtual scroll ----------------
 let target = 0, smooth = 0, booted = false, introDone = false;
 const pointer = { x: 0, y: 0, has: false };
+// Reduced motion: scrolling steps from stop to stop (the camera cuts) instead of flying through the space between.
+const stopScroll = () => [0, ...STATIONS.map((_, i) => Math.max(0, Math.min(MAX_SCROLL, scrollFor(CAM0 - (stationZ[i] + 3.3))))), MAX_SCROLL];
+let stepAcc = 0, stepAt = 0;
+function stepStop(dir) {
+  const now = performance.now();
+  if (now - stepAt < 450) return;
+  stepAt = now;
+  const marks = stopScroll();
+  const next = dir > 0 ? marks.find((v) => v > target + 1) : [...marks].reverse().find((v) => v < target - 1);
+  if (next !== undefined) target = next;
+}
 addEventListener("wheel", (e) => {
   if (!booted) return;
   e.preventDefault();
+  if (REDUCED) { stepAcc += e.deltaY; if (Math.abs(stepAcc) > 60) { stepStop(Math.sign(stepAcc)); stepAcc = 0; } return; }
   const k = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1;
   target = Math.max(0, Math.min(MAX_SCROLL, target + e.deltaY * k));
 }, { passive: false });
@@ -164,7 +183,7 @@ addEventListener("pointermove", (e) => {
   pointer.x = e.clientX; pointer.y = e.clientY; pointer.has = true;
   const { nx, ny } = world.pointer(e);
   if (e.pointerType !== "touch") { orbit.yawT = 0.18 * nx; orbit.pitchT = -0.08 * ny; orbit.active = true; }
-  if (drag && booted) {
+  if (drag && booted && !REDUCED) {
     const gain = e.pointerType === "touch" ? TOUCH_GAIN : 1;
     const d = (dragY - e.clientY) * gain, now = performance.now();
     const v = d / Math.max(1, now - dragT) * 1000;
@@ -174,6 +193,7 @@ addEventListener("pointermove", (e) => {
   }
 });
 addEventListener("pointerup", (e) => {
+  if (REDUCED && drag && booted && Math.abs(downY - e.clientY) > 40) stepStop(Math.sign(downY - e.clientY));
   drag = false;
   if (e.pointerType !== "touch" || performance.now() - dragT > 80) fling = 0;
   fling = Math.max(-FLING_MAX, Math.min(FLING_MAX, fling));
@@ -184,8 +204,23 @@ document.addEventListener("pointerleave", () => { world.leave(); orbit.active = 
 addEventListener("keydown", (e) => {
   if (!booted) return;
   const step = { ArrowDown: 160, PageDown: innerHeight, " ": innerHeight, ArrowUp: -160, PageUp: -innerHeight }[e.key];
-  if (step) target = Math.max(0, Math.min(MAX_SCROLL, target + step));
+  if (step && REDUCED) stepStop(Math.sign(step));
+  else if (step) target = Math.max(0, Math.min(MAX_SCROLL, target + step));
 });
+
+// Reduced motion starts with the ambient animation paused; the button plays or pauses it at any time.
+let motionPaused = REDUCED;
+const motionBtn = $("motionBtn");
+const motionLabel = swapper($("motionLabel"));
+motionLabel(motionPaused ? "Play motion" : "Pause motion");
+motionBtn.setAttribute("aria-pressed", String(!motionPaused));
+motionBtn.addEventListener("click", () => {
+  motionPaused = !motionPaused;
+  motionLabel(motionPaused ? "Play motion" : "Pause motion");
+  motionBtn.setAttribute("aria-pressed", String(!motionPaused));
+});
+// A hidden tab stops drawing on its own (no animation frames); audio sleeps with it.
+document.addEventListener("visibilitychange", () => audio.sleep(document.hidden));
 
 $("audioBtn").addEventListener("click", () => {
   const on = audio.toggle();
@@ -214,7 +249,7 @@ function adapt(raw, now) {
 const orbit = { pitch: 0, yaw: 0, pitchT: 0, yawT: 0, active: false };
 const vel = { last: 0, base: 0, fx: 0, kick: 0 };
 const CALM_RATE = 3; // per second, how fast the ambient field dims and returns around a map stop
-let introStart = -1, last = performance.now(), hintState = "", calm = 0, heroLive = true;
+let introStart = -1, last = performance.now(), hintState = "", calm = 0, heroLive = true, stopTick = 0;
 
 function frame(now) {
   const raw = now - last;
@@ -228,7 +263,8 @@ function frame(now) {
     target = Math.max(0, Math.min(MAX_SCROLL, target + fling * dt));
     fling *= Math.exp(-FLING_FRICTION * dt);
   }
-  smooth += (target - smooth) * 0.08;
+  if (REDUCED) smooth = target; // reduced motion: cut, never fly
+  else smooth += (target - smooth) * 0.08;
   const w = -distFor(smooth);
   const travelled = -w / K;
   let x = Math.abs(travelled - vel.last);
@@ -241,8 +277,10 @@ function frame(now) {
   orbit.pitch += (orbit.pitchT - orbit.pitch) * rate;
   orbit.yaw += (orbit.yawT - orbit.yaw) * rate;
 
-  const { camZ, tunnel, time } = world.update(dt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm }, intro);
-  if (stations) stations.update(dt, camZ, time, world.pointerNDC, world.presence, world.speedFactor);
+  const ambientDt = motionPaused ? 0 : dt; // paused: the terrain, dust and stations hold still
+  const { camZ, tunnel, time } = world.update(ambientDt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm }, intro);
+  if (stations) stations.update(ambientDt, camZ, time, world.pointerNDC, world.presence, world.speedFactor);
+  if (booted && (++stopTick & 15) === 0) manageStops(camZ);
   let pinned = false;
   for (const { stop, hud } of stops) {
     const q = stop.update(dt, camZ, time, world.camera);
@@ -283,7 +321,8 @@ function frame(now) {
   }
   ticks.update(fIndex, introDone && tunnel < 0.02, now);
 
-  const hint = camZ > 2.5 ? START_HINT : camZ > stationZ[7] - 3 ? "Keep going" : "Almost there";
+  const hint = stopLoading() && STOP_DEFS.some((d) => d.key === loadingKey && Math.abs(camZ - d.z) < 5)
+    ? "Loading the map" : camZ > 2.5 ? START_HINT : camZ > stationZ[7] - 3 ? "Keep going" : "Almost there";
   if (introDone && hint !== hintState) { hintState = hint; leftHint(hint); }
   updateOutro(camZ, now, dt);
 
@@ -305,6 +344,59 @@ function dropPin(key) {
   smooth = scrollFor(at);
   target = Math.min(MAX_SCROLL, scrollFor(to));
 }
+// ---------------- map stops on demand ----------------
+// Only the hero loads up front. A map stop loads when the camera is within about one station of it and is disposed
+// once it is more than two away, so a visit downloads what it reaches and the GPU holds at most two stops at once.
+const STOP_DEFS = [
+  { key: "lidar", create: createLidar, z: LI_Z }, { key: "research", create: createResearch, z: RS_Z },
+  { key: "energy", create: createEnergy, z: EN_Z }, { key: "himachal", create: createHimachal, z: HP_Z },
+];
+const LOAD_AHEAD = P.statSpacing * 1.6, DISPOSE_BEYOND = P.statSpacing * 3; // world units along the flight
+const stopState = {}; // key -> "loading" | { stop, objects }
+let loadingKey = null;
+function disposeObject(o) {
+  o.traverse((n) => {
+    if (n.geometry) n.geometry.dispose();
+    const mats = n.material ? (Array.isArray(n.material) ? n.material : [n.material]) : [];
+    for (const m of mats) {
+      if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); }
+      for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); }
+      m.dispose();
+    }
+  });
+}
+async function loadStop(d) {
+  loadingKey = d.key; stopState[d.key] = "loading";
+  const before = new Set(world.scene.children);
+  try {
+    const stop = await d.create(world.scene, world.dpr, d.z);
+    const objects = world.scene.children.filter((o) => !before.has(o));
+    stopState[d.key] = { stop, objects };
+    stops.push({ stop, hud: huds[d.key], key: d.key });
+    await world.warm();
+  } catch (err) { console.error(`${d.key} stop unavailable`, err); delete stopState[d.key]; dropPin(d.key); }
+  loadingKey = null;
+}
+function unloadStop(key) {
+  const st = stopState[key];
+  st.objects.forEach((o) => { world.scene.remove(o); disposeObject(o); });
+  const i = stops.findIndex((s) => s.key === key);
+  if (i >= 0) { stops[i].hud.update(false, 0, 0, 0); stops.splice(i, 1); }
+  delete stopState[key];
+}
+function manageStops(camZ) {
+  if (loadingKey) return;
+  // nearest unloaded stop in range first
+  const want = STOP_DEFS.filter((d) => !stopState[d.key] && !lost.has(STATIONS.findIndex((s) => s[d.key]))
+    && Math.abs(camZ - d.z) < LOAD_AHEAD).sort((a, b) => Math.abs(camZ - a.z) - Math.abs(camZ - b.z));
+  if (want.length) { loadStop(want[0]); return; }
+  for (const d of STOP_DEFS) {
+    const st = stopState[d.key];
+    if (st && st !== "loading" && Math.abs(camZ - d.z) > DISPOSE_BEYOND) unloadStop(d.key);
+  }
+}
+const stopLoading = () => Boolean(loadingKey);
+
 const pct = $("loaderPct"), bar = $("loaderBar");
 async function boot() {
   const t0 = performance.now();
@@ -312,17 +404,11 @@ async function boot() {
   (async () => {
     try { await document.fonts.load(`500 220px ${FONT}`); await document.fonts.load(`400 18px ${FONT}`); } catch { /* fallback font */ }
     stations = createStations(world.scene, defs, FONT, world.dpr);
-    const load = async (key, create, z) => {
-      try { stops.push({ stop: await create(world.scene, world.dpr, z), hud: huds[key] }); await world.warm(); }
-      catch (err) { console.error(`${key} stop unavailable`, err); dropPin(key); }
-    };
-    // the first two map stops, ready before the page is up
-    await Promise.all([load("lidar", createLidar, LI_Z), load("research", createResearch, RS_Z)]);
-    ready = true;
-    // later in the flight, so it loads after the page is up
-    await load("energy", createEnergy, EN_Z);
-    await load("himachal", createHimachal, HP_Z);
+    await world.warm();
+    ready = true; // map stops load later, as the flight reaches them (manageStops)
   })();
+  // no progress for 8 s: the plain version is more useful than a waiting loader
+  const watchdog = setTimeout(() => { if (!ready) noFlight("the flight did not start within 8 s"); }, 8000);
   requestAnimationFrame(frame);
   await new Promise((done) => {
     const tick = (now) => {
@@ -335,7 +421,10 @@ async function boot() {
     };
     requestAnimationFrame(tick);
   });
+  clearTimeout(watchdog);
   $("loader").classList.add("done");
+  document.documentElement.classList.add("flight-ok");
+  document.documentElement.classList.remove("no-flight"); // a slow start tripped a timer, but the flight is here now
   introStart = performance.now();
   booted = true;
   heroChars.forEach(show);
