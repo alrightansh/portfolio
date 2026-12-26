@@ -280,7 +280,7 @@ function frame(now) {
   const ambientDt = motionPaused ? 0 : dt; // paused: the terrain, dust and stations hold still
   const { camZ, tunnel, time } = world.update(ambientDt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm }, intro);
   if (stations) stations.update(ambientDt, camZ, time, world.pointerNDC, world.presence, world.speedFactor);
-  if (booted && (++stopTick & 15) === 0) manageStops(camZ);
+  if (booted && (++stopTick & 15) === 0) manageStops(camZ, CAM0 - distFor(target));
   let pinned = false;
   for (const { stop, hud } of stops) {
     const q = stop.update(dt, camZ, time, world.camera);
@@ -384,15 +384,16 @@ function unloadStop(key) {
   if (i >= 0) { stops[i].hud.update(false, 0, 0, 0); stops.splice(i, 1); }
   delete stopState[key];
 }
-function manageStops(camZ) {
+// Loads go by where the flight is heading (aimZ), so a long jump from the ticks does not load every stop it passes.
+function manageStops(camZ, aimZ) {
   if (loadingKey) return;
-  // nearest unloaded stop in range first
-  const want = STOP_DEFS.filter((d) => !stopState[d.key] && !lost.has(STATIONS.findIndex((s) => s[d.key]))
-    && Math.abs(camZ - d.z) < LOAD_AHEAD).sort((a, b) => Math.abs(camZ - a.z) - Math.abs(camZ - b.z));
+  const near = (d) => Math.abs(aimZ - d.z) < LOAD_AHEAD;
+  const want = STOP_DEFS.filter((d) => !stopState[d.key] && !lost.has(STATIONS.findIndex((s) => s[d.key])) && near(d))
+    .sort((a, b) => Math.abs(aimZ - a.z) - Math.abs(aimZ - b.z));
   if (want.length) { loadStop(want[0]); return; }
   for (const d of STOP_DEFS) {
     const st = stopState[d.key];
-    if (st && st !== "loading" && Math.abs(camZ - d.z) > DISPOSE_BEYOND) unloadStop(d.key);
+    if (st && st !== "loading" && Math.abs(camZ - d.z) > DISPOSE_BEYOND && Math.abs(aimZ - d.z) > DISPOSE_BEYOND) unloadStop(d.key);
   }
 }
 const stopLoading = () => Boolean(loadingKey);

@@ -42,6 +42,28 @@ volume-march steps instead of 18. `main.js` lowers the render scale only after a
 never below 85% (`adapt`). `world.warm()` compiles every shader and uploads every texture as each map stop loads, so
 no stop stalls on first view.
 
+## Loading, fallback and accessibility (Phase 0 of the simulation upgrade)
+
+- **On-demand stops.** Only the hero loads up front (about 0.9 MB: page, script, fonts). `main.js` (`manageStops`) loads a map
+  stop when the flight is heading within 1.6 stations of it, one at a time, and disposes stops more than 3 stations
+  away (geometry, materials, textures). The hint reads "Loading the map" if you arrive before it is ready.
+- **Plain version (`#fallback` in `index.astro`).** Every stop as real HTML with links, built from `content.js`. Shown when
+  WebGL cannot start (`main.js` `noFlight`), when the bundle has not started within 8 s (`public/fallback.js`), when
+  the flight is not up within 8 s, and without JavaScript (`public/flight-noscript.css`). A late start removes it.
+- **Reduced motion.** Scroll, swipe and keys step stop to stop (the camera cuts); ambient motion starts paused, with a
+  "Play motion" button in the header (`#motionBtn`) for everyone.
+- **Hidden tab.** No frames are drawn (browser), and the audio context suspends (`audio.sleep`).
+- **Packed assets** (`tools/pack/pack_assets.py`, run after the stop builds). PNG data layers become lossless WebP
+  (pixel-identical, checked); normal maps and the flood photo WebP q90; the LiDAR points and the Himachal elevation
+  `.pack` files (zigzag deltas in byte planes, gzip), decoded in a worker (`unpack-worker.js`, `unpack.js`) with the
+  browser's DecompressionStream. The original `.png`/`.bin` files stay in `public/` as the packer's input; the flight
+  no longer requests them.
+- KTX2/Basis was not adopted: over the wire WebP is smaller for these maps, the transcoder is about 200 KB, and ETC1S
+  visibly softens the normal maps. Revisit if GPU memory becomes the limit on phones.
+
+Baseline (live, 26 Dec 2026, before Phase 0): 41.5 MB before the hero was usable, 9 to 13 draw calls per frame,
+116 MB JS heap after a full flight. Frame rate cannot be measured in the cloud container (software GPU).
+
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

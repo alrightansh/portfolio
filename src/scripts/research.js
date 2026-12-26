@@ -305,8 +305,8 @@ export async function createResearch(scene, dpr, stationZ) {
   const loader = new THREE.TextureLoader();
   const [ws, osm, context, relief, normal, mask] = await Promise.all([
     loadWatershed(`${BASE}neugal-dem.bin`), loadJson(`${BASE}osm.json`), loadContext(BASE),
-    loadImage(loader, `${BASE}neugal-albedo-v2.jpg`), loadImage(loader, `${BASE}neugal-normal-v2.jpg`),
-    loadImage(loader, `${BASE}neugal-mask.png`)]);
+    loadImage(loader, `${BASE}neugal-albedo-v2.jpg`), loadImage(loader, `${BASE}neugal-normal-v2.webp`),
+    loadImage(loader, `${BASE}neugal-mask.webp`)]);
   const size = new THREE.Vector2(MAP_H * ws.Wd / ws.Hd, MAP_H);
   const K0 = (MAP_H * R_KM * 1000) / (ws.cellH * ws.Hd); // map units per Earth radius
   const zm = createZoomMap(context, [0, 0, size.x / K0, size.y / K0]);

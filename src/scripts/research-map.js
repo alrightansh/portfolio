@@ -136,7 +136,7 @@ export async function loadContext(base) {
   const res = await fetch(`${base}context.json`);
   if (!res.ok) throw new Error(`${base}context.json: HTTP ${res.status}`);
   const loader = new THREE.TextureLoader();
-  const [ctx, land, hp, kangra] = await Promise.all([res.json(), loader.loadAsync(`${base}world-land.png`),
+  const [ctx, land, hp, kangra] = await Promise.all([res.json(), loader.loadAsync(`${base}world-land.webp`),
     loader.loadAsync(`${base}hp-relief.jpg`), loader.loadAsync(`${base}kangra-relief.jpg`)]);
   for (const t of [land, hp, kangra]) t.flipY = false; // row 0 is north, as in the data
   // no mipmaps on the world raster: its longitude seam would pick a blurry level along the antimeridian

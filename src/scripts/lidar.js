@@ -4,6 +4,7 @@
 // VGS-305 pumping station and out through its pressure main, and rain to outlets of its own. Data in public/lidar/,
 // built by tools/lidar/build_lidar.py, whose header and write_meta() describe the files; positions are metres east
 // and north of the box's south-west corner, heights metres above NAP.
+import { unpackPoints } from "./unpack.js";
 import * as THREE from "three";
 import { P } from "./config.js";
 import { fitBox, ramp, win, geometry, loadJson, depthClearer, makeScreenOf, makeViews, makeRig, WINDOW, MAP_UV } from "./stop-kit.js";
@@ -233,18 +234,6 @@ void main() {
   gl_FragColor = vec4(vC, a);
 }`;
 
-// The point file: N returns in scan order, planar on disk (u16 x, y, z, then u8 code, r, g, b); interleaved here.
-async function loadPoints(url, n) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  const buf = await res.arrayBuffer();
-  if (buf.byteLength !== n * 10) throw new Error(`${url}: ${buf.byteLength} bytes, expected ${n * 10}`);
-  const xyz = [0, 1, 2].map((k) => new Uint16Array(buf, k * 2 * n, n));
-  const rgb = [7, 8, 9].map((k) => new Uint8Array(buf, k * n, n));
-  const pos = new Uint16Array(3 * n), col = new Uint8Array(3 * n);
-  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { pos[3 * i + k] = xyz[k][i]; col[3 * i + k] = rgb[k][i]; }
-  return { pos, col, code: new Uint8Array(buf, 6 * n, n).slice() };
-}
 
 // Distance along a polyline at each of its points, over the given coordinates.
 const cumulative = (pts, dims) => pts.reduce((s, p, i) => {
@@ -330,7 +319,7 @@ function spanOf(w) {
 export async function createLidar(scene, dpr, stationZ) {
   const meta = await loadJson(`${BASE}li-meta-${V}.json`);
   const n = SMALL ? meta.nSm : meta.n;
-  const pts = await loadPoints(`${BASE}li-points${SMALL ? "-sm" : ""}-${V}.bin`, n);
+  const pts = await unpackPoints(`${BASE}li-points${SMALL ? "-sm" : ""}-${V}.pack`, n); // decoded in a worker
   const [W, H] = meta.size, [Z0, ZTOP] = meta.z;
   const size = new THREE.Vector2((MAP_H * W) / H, MAP_H);
   const mPerUnit = H / MAP_H, vert0 = EXAG / mPerUnit;

@@ -317,13 +317,13 @@ export async function createHimachal(scene, dpr, stationZ) {
   const meta = await loadJson(`${BASE}hp-meta-${V}.json`);
   const k2 = SMALL ? "-2k" : "";
   const sm = SMALL ? "-sm" : ""; // phones: the data layers at half size
-  const png = (n) => loadImage(loader, `${BASE}hp-${n}${sm}-${V}.png`);
+  const png = (n) => loadImage(loader, `${BASE}hp-${n}${sm}-${V}.webp`); // lossless
   const [dem, loss, albedo, normal, forest, snow1, snow2, snow3, snow4, trend, flood, floodMask, slide] = await Promise.all([
-    loadDem(`${BASE}hp-dem-${V}.bin`, meta.dem.w, meta.dem.h, meta.dem.max, SMALL ? 2 : 1),
+    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, SMALL ? 2 : 1),
     loadLoss(`${BASE}hp-loss-${V}.bin`),
-    loadImage(loader, `${BASE}hp-albedo${k2}-${V}.jpg`), loadImage(loader, `${BASE}hp-normal${k2}-${V}.jpg`),
+    loadImage(loader, `${BASE}hp-albedo${k2}-${V}.jpg`), loadImage(loader, `${BASE}hp-normal${k2}-${V}.webp`),
     png("forest"), png("snow1"), png("snow2"), png("snow3"), png("snow4"), png("trend"),
-    loadImage(loader, `${BASE}hp-flood${sm}-${V}.jpg`), png("floodmask"), png("slide")]);
+    loadImage(loader, `${BASE}hp-flood${sm}-${V}.webp`), png("floodmask"), png("slide")]);
   for (const t of [forest, trend]) t.anisotropy = 1; // read texel by texel for the borders
   const size = new THREE.Vector2((MAP_H * meta.km[0]) / meta.km[1], MAP_H);
   const kmPerUnit = meta.km[1] / MAP_H;

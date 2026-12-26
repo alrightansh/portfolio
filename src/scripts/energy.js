@@ -330,8 +330,9 @@ export async function createEnergy(scene, dpr, stationZ) {
   const meta = await loadJson(`${BASE}ni-meta-${V}.json`);
   const [dem, relief, solar, wind, normal, mask, hot] = await Promise.all([
     loadDem(`${BASE}ni-dem-${V}.bin`, meta.dem.w, meta.dem.h, meta.dem.max),
-    ...["relief", "solar", "wind", "normal"].map((n) => loadImage(loader, `${BASE}ni-${n}-${V}.jpg`)),
-    ...["mask", "hot"].map((n) => loadImage(loader, `${BASE}ni-${n}-${V}.png`))]);
+    ...["relief", "solar", "wind"].map((n) => loadImage(loader, `${BASE}ni-${n}-${V}.jpg`)),
+    loadImage(loader, `${BASE}ni-normal-${V}.webp`),
+    ...["mask", "hot"].map((n) => loadImage(loader, `${BASE}ni-${n}-${V}.webp`))]); // lossless
   const size = new THREE.Vector2((MAP_H * meta.km[0]) / meta.km[1], MAP_H);
   const kmPerUnit = meta.km[1] / MAP_H;
   const uv = (p) => [p[0] / 1e4, p[1] / 1e4];

@@ -1,6 +1,7 @@
 // Shared pieces of the pinned map stops (research.js, energy.js, himachal.js): easing, screen mapping,
 // loading, the block's walls, fitting the map into the free screen area, keyframed camera moves,
 // relighting by a moving sun, and the depth clear that keeps the flight terrain out.
+import { unpackDem } from "./unpack.js";
 import * as THREE from "three";
 import { P } from "./config.js";
 
@@ -45,9 +46,13 @@ export async function loadImage(loader, url) {
 // A Uint16 elevation grid (metres, row 0 north), normalised to 0..1 of max, with bilinear lookup.
 // step > 1 keeps every step-th sample in both directions (a lighter mesh for phones).
 export async function loadDem(url, w, h, max, step = 1) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  const raw = new Uint16Array(await res.arrayBuffer());
+  let raw;
+  if (url.endsWith(".pack")) raw = await unpackDem(url, w, h); // decoded in a worker
+  else {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    raw = new Uint16Array(await res.arrayBuffer());
+  }
   if (raw.length !== w * h) throw new Error(`${url}: ${raw.length} samples, expected ${w * h}`);
   const W = Math.ceil(w / step), H = Math.ceil(h / step), norm = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) norm[y * W + x] = raw[y * step * w + x * step] / max;
