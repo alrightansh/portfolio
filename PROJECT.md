@@ -36,11 +36,11 @@ Deep links into the flight: `/#utility-networks`, `/#utilities-in-3d`, `/#toolki
 
 ## Performance (the flight)
 
-`src/scripts/scene.js` picks a quality tier once (`QUALITY`): phones and machines with 4 or fewer cores get 10
-volume-march steps instead of 16, no multisampling, a 260-segment terrain and half the dust, with the pixel ratio
-capped at 1.25 (1.5 on desktop). `main.js` adapts the render scale from the frame time (`adapt`), and `world.warm()`
-compiles every shader and uploads every texture as each map stop loads, so no stop stalls on first view. Keep new
-effects inside that budget: test with the scale pinned (`world.setScale(1)`) on a phone.
+`src/scripts/scene.js` picks a quality tier once (`QUALITY`). Image quality is full on every device (pixel ratio
+1.5, full terrain mesh and dust); phones and machines with 4 or fewer cores get 2x instead of 4x multisampling and 14
+volume-march steps instead of 18. `main.js` lowers the render scale only after a long run of very slow frames, and
+never below 85% (`adapt`). `world.warm()` compiles every shader and uploads every texture as each map stop loads, so
+no stop stalls on first view.
 
 ## Hard constraint: Content Security Policy
 

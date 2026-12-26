@@ -15,14 +15,14 @@ const OIL_W = 16, OIL_D = 16;
 // share of the particle field and the dust that fades out while a map stop is pinned
 const CALM_PARTICLES = 0.6, CALM_DUST = 0.75;
 
-// Quality tier, picked once. Phones and low-core machines get a lighter frame: fewer volume-march steps (the
-// per-pixel jitter hides the coarser steps), no multisampling, a lighter terrain mesh and half the dust. The render
-// scale on top of it adapts to the frame rate at run time (setScale, driven from main.js).
+// Quality tier, picked once. Image quality stays full everywhere (pixel ratio, terrain mesh, dust); phones and
+// low-core machines get 2x instead of 4x multisampling and a few fewer volume-march steps, which the per-pixel jitter
+// hides. The render scale on top adapts at run time, dipping at most to 85% (setScale, driven from main.js).
 const LOW = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4
   || Math.min(screen.width, screen.height) < 700;
 export const QUALITY = LOW
-  ? { tier: "low", dprCap: 1.25, samples: 0, volumeSteps: 10, segments: 260, dust: 1500 }
-  : { tier: "high", dprCap: 1.5, samples: 2, volumeSteps: 16, segments: 340, dust: P.dustCount };
+  ? { tier: "low", dprCap: 1.5, samples: 2, volumeSteps: 14, segments: 340, dust: P.dustCount }
+  : { tier: "high", dprCap: 1.5, samples: 4, volumeSteps: 18, segments: 340, dust: P.dustCount };
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
@@ -358,7 +358,7 @@ export function createWorld(canvas) {
 
     // Render scale, 0..1 of the tier's pixel ratio. Every point-size uniform follows, so points keep their size.
     setScale(s) {
-      const next = Math.max(0.6, dpr * s);
+      const next = Math.max(1, dpr * s);
       if (Math.abs(next - dprNow) < 0.01) return;
       dprNow = next;
       renderer.setPixelRatio(dprNow);

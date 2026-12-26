@@ -196,7 +196,7 @@ $("audioBtn").addEventListener("click", () => {
 // ---------------- adaptive render scale ----------------
 // Watches the frame time. A run of slow frames steps the render scale down; a long run of fast ones steps it back up,
 // so a phone or an older laptop trades a little sharpness for a smooth flight instead of dropping frames.
-const SLOW_MS = 24, FAST_MS = 15;
+const SLOW_MS = 28, FAST_MS = 18;
 let scale = 1, ema = 16.7, slowRun = 0, fastRun = 0, lastChange = 0;
 function adapt(raw, now) {
   if (raw > 250) return; // a hidden tab or a stall, not a steady rate
@@ -205,8 +205,8 @@ function adapt(raw, now) {
   fastRun = ema < FAST_MS ? fastRun + 1 : 0;
   if (now - lastChange < 1500) return;
   let next = scale;
-  if (slowRun > 45) next = Math.max(0.55, scale - 0.15);
-  else if (fastRun > 240 && scale < 1) next = Math.min(1, scale + 0.1);
+  if (slowRun > 90) next = Math.max(0.85, scale - 0.075);
+  else if (fastRun > 180 && scale < 1) next = Math.min(1, scale + 0.075);
   if (next !== scale) { scale = next; world.setScale(scale); lastChange = now; slowRun = fastRun = 0; }
 }
 
