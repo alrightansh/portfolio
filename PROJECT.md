@@ -34,6 +34,14 @@ Deep links into the flight: `/#utility-networks`, `/#utilities-in-3d`, `/#toolki
 - Headers and redirects exist twice: `public/_headers` and `public/_redirects` for Cloudflare, `security-headers.conf`
   and `nginx.conf` for Docker. Change both sides together.
 
+## Performance (the flight)
+
+`src/scripts/scene.js` picks a quality tier once (`QUALITY`): phones and machines with 4 or fewer cores get 10
+volume-march steps instead of 16, no multisampling, a 260-segment terrain and half the dust, with the pixel ratio
+capped at 1.25 (1.5 on desktop). `main.js` adapts the render scale from the frame time (`adapt`), and `world.warm()`
+compiles every shader and uploads every texture as each map stop loads, so no stop stalls on first view. Keep new
+effects inside that budget: test with the scale pinned (`world.setScale(1)`) on a phone.
+
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

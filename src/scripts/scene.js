@@ -15,9 +15,19 @@ const OIL_W = 16, OIL_D = 16;
 // share of the particle field and the dust that fades out while a map stop is pinned
 const CALM_PARTICLES = 0.6, CALM_DUST = 0.75;
 
+// Quality tier, picked once. Phones and low-core machines get a lighter frame: fewer volume-march steps (the
+// per-pixel jitter hides the coarser steps), no multisampling, a lighter terrain mesh and half the dust. The render
+// scale on top of it adapts to the frame rate at run time (setScale, driven from main.js).
+const LOW = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4
+  || Math.min(screen.width, screen.height) < 700;
+export const QUALITY = LOW
+  ? { tier: "low", dprCap: 1.25, samples: 0, volumeSteps: 10, segments: 260, dust: 1500 }
+  : { tier: "high", dprCap: 1.5, samples: 2, volumeSteps: 16, segments: 340, dust: P.dustCount };
+
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, QUALITY.dprCap);
+  let dprNow = dpr;
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 1);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -27,7 +37,7 @@ export function createWorld(canvas) {
   const CAM_BASE = new THREE.Vector3(0, 1.2, 5.5);
   const LOOK = new THREE.Vector3(0, 0.1, 0);
 
-  const plane = new THREE.PlaneGeometry(60, 60, 340, 340);
+  const plane = new THREE.PlaneGeometry(60, 60, QUALITY.segments, QUALITY.segments);
   plane.rotateX(-Math.PI / 2);
 
   const U = {
@@ -102,7 +112,7 @@ export function createWorld(canvas) {
       uCausticsDistort: { value: P.causticsDistort }, uCausticsTex: { value: causticRT.texture },
       uCausticsWorldMin: causticMat.uniforms.uCausticsWorldMin, uCausticsWorldMax: causticMat.uniforms.uCausticsWorldMax,
       uVolumeDensity: { value: P.volumeDensity }, uVolumeYFalloff: { value: P.volumeYFalloff },
-      uVolumeMaxDist: { value: P.volumeMaxDist }, uVolumeSteps: { value: P.volumeSteps },
+      uVolumeMaxDist: { value: P.volumeMaxDist }, uVolumeSteps: { value: QUALITY.volumeSteps },
       uVolumeSharpness: { value: P.volumeSharpness }, uVolumeFocusBias: { value: P.volumeFocusBias },
       uRippleColor: { value: v3(P.rippleColor) }, uRippleIntensity: { value: P.rippleIntensity },
       uRippleSpeed: { value: P.rippleSpeed }, uRippleSoftness: { value: P.rippleSoftness },
@@ -175,8 +185,8 @@ export function createWorld(canvas) {
 
   // ---- dust ----
   const dGeo = new THREE.BufferGeometry();
-  const dPos = new Float32Array(P.dustCount * 3), dSeed = new Float32Array(P.dustCount), dPhase = new Float32Array(P.dustCount);
-  for (let i = 0; i < P.dustCount; i++) {
+  const dPos = new Float32Array(QUALITY.dust * 3), dSeed = new Float32Array(QUALITY.dust), dPhase = new Float32Array(QUALITY.dust);
+  for (let i = 0; i < QUALITY.dust; i++) {
     const r = Math.sqrt(Math.random()) * P.dustSpawnRadius, a = Math.random() * Math.PI * 2;
     dPos[i * 3] = Math.cos(a) * r; dPos[i * 3 + 2] = Math.sin(a) * r;
     dSeed[i] = Math.random(); dPhase[i] = Math.random();
@@ -199,7 +209,7 @@ export function createWorld(canvas) {
   const tunnel = createTunnel(scene, U.uTime);
 
   // ---- post (chromatic aberration + lens) ----
-  const sceneRT = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
+  const sceneRT = new THREE.WebGLRenderTarget(1, 1, { samples: QUALITY.samples, type: THREE.HalfFloatType });
   const postMat = new THREE.ShaderMaterial({ vertexShader: F.quadVert, fragmentShader: F.postFrag,
     uniforms: { tDiffuse: { value: sceneRT.texture }, uCA: { value: P.postCA }, uLens: { value: P.postLens } } });
 
@@ -346,10 +356,35 @@ export function createWorld(canvas) {
       renderer.render(quadScene, quadCam);
     },
 
+    // Render scale, 0..1 of the tier's pixel ratio. Every point-size uniform follows, so points keep their size.
+    setScale(s) {
+      const next = Math.max(0.6, dpr * s);
+      if (Math.abs(next - dprNow) < 0.01) return;
+      dprNow = next;
+      renderer.setPixelRatio(dprNow);
+      scene.traverse((o) => { const u = o.material && o.material.uniforms; if (u && u.uPixelRatio) u.uPixelRatio.value = dprNow; });
+      this.resize();
+    },
+
+    // Compile every shader and upload every texture now, hidden stops included, so nothing stalls the first frame a
+    // stop comes into view.
+    warm() {
+      const hidden = [];
+      scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+      let done;
+      try { done = renderer.compileAsync(scene, camera); } finally { hidden.forEach((o) => { o.visible = false; }); }
+      const seen = new Set();
+      scene.traverse((o) => {
+        const u = o.material && o.material.uniforms;
+        if (u) for (const k in u) { const t = u[k].value; if (t && t.isTexture && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } }
+      });
+      return done;
+    },
+
     resize() {
       const w = innerWidth, h = innerHeight;
       renderer.setSize(w, h, false);
-      sceneRT.setSize(Math.floor(w * dpr), Math.floor(h * dpr));
+      sceneRT.setSize(Math.floor(w * dprNow), Math.floor(h * dprNow));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     },

@@ -193,14 +193,33 @@ $("audioBtn").addEventListener("click", () => {
   $("eq").classList.toggle("on", on);
 });
 
+// ---------------- adaptive render scale ----------------
+// Watches the frame time. A run of slow frames steps the render scale down; a long run of fast ones steps it back up,
+// so a phone or an older laptop trades a little sharpness for a smooth flight instead of dropping frames.
+const SLOW_MS = 24, FAST_MS = 15;
+let scale = 1, ema = 16.7, slowRun = 0, fastRun = 0, lastChange = 0;
+function adapt(raw, now) {
+  if (raw > 250) return; // a hidden tab or a stall, not a steady rate
+  ema += (raw - ema) * 0.1;
+  slowRun = ema > SLOW_MS ? slowRun + 1 : 0;
+  fastRun = ema < FAST_MS ? fastRun + 1 : 0;
+  if (now - lastChange < 1500) return;
+  let next = scale;
+  if (slowRun > 45) next = Math.max(0.55, scale - 0.15);
+  else if (fastRun > 240 && scale < 1) next = Math.min(1, scale + 0.1);
+  if (next !== scale) { scale = next; world.setScale(scale); lastChange = now; slowRun = fastRun = 0; }
+}
+
 // ---------------- frame loop ----------------
 const orbit = { pitch: 0, yaw: 0, pitchT: 0, yawT: 0, active: false };
 const vel = { last: 0, base: 0, fx: 0, kick: 0 };
 const CALM_RATE = 3; // per second, how fast the ambient field dims and returns around a map stop
-let introStart = -1, last = performance.now(), hintState = "", calm = 0;
+let introStart = -1, last = performance.now(), hintState = "", calm = 0, heroLive = true;
 
 function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.05);
+  const raw = now - last;
+  const dt = Math.min(raw / 1000, 0.05);
+  if (introDone) adapt(raw, now);
   last = now;
   const il = introStart < 0 ? 0 : Math.min((now - introStart) / INTRO_MS, 1);
   const intro = { linear: il, eased: 1 - Math.pow(1 - il, 3) };
@@ -242,10 +261,13 @@ function frame(now) {
   cat.position.y = 1.2 + Math.sin(time * 1.3) * 0.05;
 
   // hero drifts apart as the flight begins
-  const hk = Math.min(1, smooth / 700);
-  heroA.style.transform = `translateX(${(smooth * 0.9).toFixed(1)}px)`;
-  heroB.style.transform = `translateX(${(-smooth * 0.9).toFixed(1)}px)`;
-  document.body.style.setProperty("--hero-fade", String(1 - hk));
+  if (smooth < 1400 || heroLive) { // past it, the hero stays faded: no style writes every frame
+    heroLive = smooth < 1400;
+    const hk = Math.min(1, smooth / 700);
+    heroA.style.transform = `translateX(${(smooth * 0.9).toFixed(1)}px)`;
+    heroB.style.transform = `translateX(${(-smooth * 0.9).toFixed(1)}px)`;
+    document.body.style.setProperty("--hero-fade", String(1 - hk));
+  }
 
   // labels
   let fIndex = 0;
@@ -291,7 +313,7 @@ async function boot() {
     try { await document.fonts.load(`500 220px ${FONT}`); await document.fonts.load(`400 18px ${FONT}`); } catch { /* fallback font */ }
     stations = createStations(world.scene, defs, FONT, world.dpr);
     const load = async (key, create, z) => {
-      try { stops.push({ stop: await create(world.scene, world.dpr, z), hud: huds[key] }); }
+      try { stops.push({ stop: await create(world.scene, world.dpr, z), hud: huds[key] }); await world.warm(); }
       catch (err) { console.error(`${key} stop unavailable`, err); dropPin(key); }
     };
     // the first two map stops, ready before the page is up
