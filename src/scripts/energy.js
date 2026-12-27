@@ -11,7 +11,8 @@
 //                     positions as u, v in 0..10000 across the box, v = 0 at the north edge
 import * as THREE from "three";
 import { P } from "./config.js";
-import { fitBox, ramp, win, geometry, loadJson, loadImage, loadDem, buildWalls, wallVert, wallFrag, depthClearer,
+import { LIGHT } from "./light.js";
+import { fitBox, ramp, win, geometry, loadJson, loadImage, loadDem, gridGeometry, buildWalls, wallVert, wallFrag, depthClearer,
   makeScreenOf, makeViews, makeRig, frame, RELIGHT, WINDOW, MAP_UV, sunAt } from "./stop-kit.js";
 
 const BASE = "/energy/";
@@ -22,7 +23,7 @@ const DEPTH = 0.035;        // the block's sides reach this far below sea level
 const FACE_TILT = -0.2;     // flat map square to the camera, which looks down about 11 degrees
 const TILT = -0.8;          // north tilted away, like a relief model on a table
 const SHADE_EXAG = 3.0;     // normal-map slopes steepened this much for the lighting (1 km cells are gentle)
-const SMALL = matchMedia("(max-width: 768px)").matches;
+const SMALL = LIGHT || matchMedia("(max-width: 768px)").matches;
 const STREAKS = SMALL ? 700 : 1500;
 const STREAK_DIR = 0.3;     // radians north of east: an illustration, not a measured wind direction
 const STREAK_SPEED = 0.012; // map units a second per m/s of mean wind speed
@@ -355,7 +356,7 @@ export async function createEnergy(scene, dpr, stationZ) {
     uOriS: { value: oriS }, uOriW: { value: oriW }, uOriH: { value: oriH },
   };
   const terrain = new THREE.Mesh(
-    new THREE.PlaneGeometry(size.x, size.y, meta.dem.w - 1, meta.dem.h - 1).setAttribute("aElev", new THREE.BufferAttribute(dem.norm, 1)),
+    gridGeometry(size.x, size.y, meta.dem.w, meta.dem.h).setAttribute("aElev", new THREE.BufferAttribute(dem.norm, 1)),
     mat(terrainVert, terrainFrag, tu, { depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
   const wu = { ...shared, uShow: { value: 0 }, uDepth: { value: DEPTH } };
   const walls = new THREE.Mesh(buildWalls(dem.norm, meta.dem.w, meta.dem.h, size),

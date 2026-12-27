@@ -7,11 +7,12 @@
 import { unpackPoints } from "./unpack.js";
 import * as THREE from "three";
 import { P } from "./config.js";
+import { LIGHT } from "./light.js";
 import { fitBox, ramp, win, geometry, loadJson, depthClearer, makeScreenOf, makeViews, makeRig, WINDOW, MAP_UV } from "./stop-kit.js";
 
 const BASE = "/lidar/";
 const V = "v1";
-const SMALL = matchMedia("(max-width: 768px)").matches;
+const SMALL = LIGHT || matchMedia("(max-width: 768px)").matches;
 const MAP_H = 1.5;          // north-south size in world units before fitting to the screen
 const EXAG = 2;             // heights drawn this many times true scale
 const UNDER = 6;            // depths below the street drawn this many times deeper again, so the sewers show
@@ -316,10 +317,19 @@ function spanOf(w) {
   return { mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], yaw: turn, len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
 }
 
+// Every LIGHT_STEP-th return, still in scan order: half the points for light mode.
+const LIGHT_STEP = 2;
+function thin({ pos, col, code }, n) {
+  const every = (a, size) => a.constructor.from({ length: Math.ceil(n / LIGHT_STEP) * size },
+    (_, i) => a[Math.floor(i / size) * LIGHT_STEP * size + (i % size)]);
+  return { pos: every(pos, 3), col: every(col, 3), code: every(code, 1) };
+}
+
 export async function createLidar(scene, dpr, stationZ) {
   const meta = await loadJson(`${BASE}li-meta-${V}.json`);
-  const n = SMALL ? meta.nSm : meta.n;
-  const pts = await unpackPoints(`${BASE}li-points${SMALL ? "-sm" : ""}-${V}.pack`, n); // decoded in a worker
+  const packed = SMALL ? meta.nSm : meta.n;
+  const all = await unpackPoints(`${BASE}li-points${SMALL ? "-sm" : ""}-${V}.pack`, packed); // decoded in a worker
+  const pts = LIGHT ? thin(all, packed) : all, n = pts.code.length;
   const [W, H] = meta.size, [Z0, ZTOP] = meta.z;
   const size = new THREE.Vector2((MAP_H * W) / H, MAP_H);
   const mPerUnit = H / MAP_H, vert0 = EXAG / mPerUnit;
@@ -367,7 +377,7 @@ export async function createLidar(scene, dpr, stationZ) {
     uClassK: { value: 0 }, uLinesK: { value: 0 }, uClearK: { value: 0 }, uGhost: { value: 0 },
     uSpot: { value: new THREE.Vector3() }, uSpotK: { value: 0 } };
   const points = new THREE.Points(pg, mat(pointVert, pointFrag, pu));
-  const footM = FOOT * (SMALL ? meta.voxelSm : meta.voxel);
+  const footM = FOOT * (SMALL ? meta.voxelSm : meta.voxel) * (LIGHT ? Math.sqrt(LIGHT_STEP) : 1); // thinned points cover the same ground
 
   const lu = { ...shared, uK: { value: 0 } };
   // one vertex a ground cell, at its centre: half a cell in from the edges of the box

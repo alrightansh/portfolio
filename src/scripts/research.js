@@ -11,9 +11,10 @@
 //   neugal-mask.png     R stream lines, G Strahler order / 7, B watershed field (0.5 on the boundary)
 import * as THREE from "three";
 import { P } from "./config.js";
+import { LIGHT } from "./light.js";
 import { loadWatershed, createRunoff } from "./research-data.js";
 import { R_KM, loadContext, zoomView, createZoomMap } from "./research-map.js";
-import { fitBox, smooth, ramp, win, geometry, loadJson, loadImage, depthClearer, makeScreenOf, makeViews, makeRig, frame,
+import { fitBox, smooth, ramp, win, geometry, gridGeometry, loadJson, loadImage, depthClearer, makeScreenOf, makeViews, makeRig, frame,
   RELIGHT, WINDOW, MAP_UV, sunDir, sunAt } from "./stop-kit.js";
 
 const BASE = "/research/";
@@ -24,7 +25,7 @@ const FACE_TILT = -0.2;     // flat map square to the camera, which looks down a
 const TILT = -0.72;         // north tilted away from the viewer, like a relief model on a table
 // the light baked into the zoom's Himachal and Kangra reliefs, which the valley matches until it tilts up
 const ZOOM_SUN = sunDir(315, 42);
-const SMALL = matchMedia("(max-width: 768px)").matches;
+const SMALL = LIGHT || matchMedia("(max-width: 768px)").matches;
 const RAIN = SMALL ? 500 : 900;
 const RUNOFF = SMALL ? 1600 : 3000;
 const ROAD_STEP = 0.0022;   // uv spacing between road dots, about 60 m on the ground
@@ -237,7 +238,7 @@ void main() {
 function buildTerrain(ws, size) {
   const { Wd, Hd } = ws;
   // vertices sit on DEM cell centres, row 0 (north) at the top
-  const g = new THREE.PlaneGeometry(size.x * (Wd - 1) / Wd, size.y * (Hd - 1) / Hd, Wd - 1, Hd - 1);
+  const g = gridGeometry(size.x * (Wd - 1) / Wd, size.y * (Hd - 1) / Hd, Wd, Hd);
   const elev = new Float32Array(Wd * Hd), data = new Float32Array(Wd * Hd * 2);
   for (let i = 0; i < Wd * Hd; i++) {
     elev[i] = ws.norm(i);

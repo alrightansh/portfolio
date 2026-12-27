@@ -78,6 +78,26 @@ export async function loadDem(url, w, h, max, step = 1) {
   return { norm, at, w: W, h: H };
 }
 
+// A flat w x h grid with nx x ny vertices, laid out like THREE.PlaneGeometry (without its normals) but filled straight
+// into typed arrays: the large maps build several times faster, so a stop loads without a dropped frame.
+export function gridGeometry(w, h, nx, ny) {
+  const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2), index = new Uint32Array((nx - 1) * (ny - 1) * 6);
+  for (let y = 0, i = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) {
+    const u = x / (nx - 1), v = 1 - y / (ny - 1);
+    pos[i * 3] = (u - 0.5) * w; pos[i * 3 + 1] = (v - 0.5) * h;
+    uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
+  for (let y = 0, k = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+    const a = y * nx + x, b = a + nx;
+    index[k++] = a; index[k++] = b; index[k++] = a + 1; index[k++] = b; index[k++] = b + 1; index[k++] = a + 1;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  return g;
+}
+
 // Four strips from the terrain's edge down to the base, walking round the map.
 export function buildWalls(norm, w, h, size) {
   const edges = [

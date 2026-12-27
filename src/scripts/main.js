@@ -11,6 +11,7 @@ import { createEnergy, ENERGY_STAGES, energyStageOf } from "./energy.js";
 import { createHimachal, HIMACHAL_STAGES, himachalStageOf, himachalSubOf } from "./himachal.js";
 import { createLidar, LIDAR_STAGES, lidarStageOf, lidarSubOf } from "./lidar.js";
 import { STATIONS, OUTRO } from "./content.js";
+import { LIGHT } from "./light.js";
 import { createClock } from "../engine/clock.js";
 import { createQuality } from "../engine/quality.js";
 import { createStateMachine } from "../engine/stateMachine.js";
@@ -223,7 +224,7 @@ const setMotionUi = () => {
 setMotionUi();
 motionBtn.addEventListener("click", () => { motionPaused = !motionPaused; setMotionUi(); });
 // A hidden tab stops drawing on its own (no animation frames); audio sleeps with it.
-document.addEventListener("visibilitychange", () => audio.sleep(document.hidden));
+document.addEventListener("visibilitychange", () => audio.sleep(document.hidden || !flying));
 
 $("audioBtn").addEventListener("click", () => {
   const on = audio.toggle();
@@ -235,8 +236,11 @@ $("audioBtn").addEventListener("click", () => {
 // Quality tiers from the measured frame time (engine/quality.js): over budget for 1 s steps down, comfortably under
 // for 5 s steps up. Budget: 60 fps on laptops and desktops, 30 fps on phones. Tiers set the render scale.
 const COARSE = matchMedia("(pointer: coarse)").matches;
-const TIER_SCALE = { high: 1, medium: 0.9, low: 0.8 }; // never softer than 80%: sharpness matters more than the last few fps
-const quality = createQuality({ budgetMs: COARSE ? 1000 / 30 : 1000 / 60, onChange: (t) => world.setScale(TIER_SCALE[t]) });
+// Light mode starts at half resolution (scene.js), aims for 20 fps, and may soften further to get there.
+const TIER_SCALE = LIGHT ? { high: 1, medium: 0.8, low: 0.6 }
+  : { high: 1, medium: 0.9, low: 0.8 }; // never softer than 80%: sharpness matters more than the last few fps
+const BUDGET_MS = 1000 / (LIGHT ? 20 : COARSE ? 30 : 60);
+const quality = createQuality({ budgetMs: BUDGET_MS, stallMs: LIGHT ? 5000 : 250, onChange: (t) => world.setScale(TIER_SCALE[t]) });
 // Motion advances in fixed 1/60 s steps (engine/clock.js), so the flight feels the same at 30, 60 or 144 fps.
 const clock = createClock({ step: 1 / 60, maxSub: 4 });
 // boot -> hero -> cruise -> approach -> inspect -> depart -> cruise
@@ -247,6 +251,24 @@ if (new URLSearchParams(location.search).has("debug")) {
   document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/debug.css" }));
   import("../engine/debug.js").then(({ createDebug }) => { debug = createDebug({ renderer: world.renderer, quality, machine }); });
 }
+
+// Still very slow at the lowest light setting: offer the plain version, once.
+const SLOW_FRAME_MS = 100, SLOW_FOR_S = 4;
+let flying = true, slowFor = 0;
+function offerPlain(dt) {
+  if (slowFor > SLOW_FOR_S) return;
+  slowFor = quality.tier === "low" && quality.emaMs > SLOW_FRAME_MS ? slowFor + dt : 0;
+  if (slowFor > SLOW_FOR_S) $("slowNote").hidden = false;
+}
+$("slowStay").addEventListener("click", () => { $("slowNote").hidden = true; });
+$("slowPlain").addEventListener("click", () => {
+  $("slowNote").hidden = true;
+  flying = booted = false; // the loop ends and the wheel scrolls the page again
+  audio.sleep(true);
+  document.querySelector(".fb-note").textContent = "This is the plain version of the page. Reload to return to the 3D flight.";
+  noFlight("chosen by the visitor");
+  $("fallback").focus(); // so the keyboard scrolls it
+});
 
 // ---------------- frame loop ----------------
 const orbit = { pitch: 0, yaw: 0, pitchT: 0, yawT: 0, active: false };
@@ -289,10 +311,12 @@ function flightState(camZ, pinned) {
   else if (st === "depart" && !nearStop) machine.go(smooth <= 40 ? "hero" : "cruise");
 }
 function frame(now) {
+  if (!flying) return;
   const raw = now - last;
   const dt = Math.min(raw / 1000, 0.05);
   if (debug) debug.begin();
   if (introDone) quality.sample(raw);
+  if (LIGHT && introDone) offerPlain(raw / 1000);
   machine.update(dt);
   last = now;
   const il = introStart < 0 ? 0 : Math.min((now - introStart) / INTRO_MS, 1);
@@ -396,13 +420,18 @@ function disposeObject(o) {
 async function loadStop(d) {
   loadingKey = d.key; stopState[d.key] = "loading";
   const before = new Set(world.scene.children);
+  const added = () => world.scene.children.filter((o) => !before.has(o));
   try {
     const stop = await d.create(world.scene, world.dpr, d.z);
-    const objects = world.scene.children.filter((o) => !before.has(o));
+    const objects = added();
+    // hidden until its shaders, textures and geometry are on the GPU, so its first frame has nothing left to load
+    const shown = objects.map((o) => o.visible);
+    objects.forEach((o) => { o.visible = false; });
+    await world.warm(objects);
+    objects.forEach((o, i) => { o.visible = shown[i]; });
     stopState[d.key] = { stop, objects };
     stops.push({ stop, hud: huds[d.key], key: d.key });
-    await world.warm();
-  } catch (err) { console.error(`${d.key} stop unavailable`, err); delete stopState[d.key]; dropPin(d.key); }
+  } catch (err) { console.error(`${d.key} stop unavailable`, err); added().forEach((o) => { world.scene.remove(o); disposeObject(o); }); delete stopState[d.key]; dropPin(d.key); }
   loadingKey = null;
 }
 function unloadStop(key) {

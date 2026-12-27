@@ -1,15 +1,18 @@
 // Quality tiers chosen by measured frame time, not by device name. Over budget for `downAfter` seconds steps down
 // one tier; comfortably under (below `headroom` of the budget) for `upAfter` seconds steps back up.
+// Browsers without GPU acceleration draw WebGL on the processor, through one of these renderers.
+export const isSoftwareRenderer = (name) => /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name || "");
+
 export const TIERS = ["low", "medium", "high"];
 
-export function createQuality({ budgetMs = 1000 / 60, downAfter = 1, upAfter = 5, headroom = 0.75, start = "high", onChange } = {}) {
+export function createQuality({ budgetMs = 1000 / 60, downAfter = 1, upAfter = 5, headroom = 0.75, start = "high", stallMs = 250, onChange } = {}) {
   let tier = TIERS.indexOf(start), over = 0, under = 0, ema = budgetMs;
   return {
     get tier() { return TIERS[tier]; },
     get emaMs() { return ema; },
-    // frameMs: this frame's duration. Ignores stalls (hidden tab, a load) over 250 ms.
+    // frameMs: this frame's duration. Ignores stalls (hidden tab, a load) over stallMs.
     sample(frameMs) {
-      if (!(frameMs > 0) || frameMs > 250) return TIERS[tier];
+      if (!(frameMs > 0) || frameMs > stallMs) return TIERS[tier];
       ema += (frameMs - ema) * 0.1;
       const s = frameMs / 1000;
       if (ema > budgetMs * 1.15) { over += s; under = 0; }

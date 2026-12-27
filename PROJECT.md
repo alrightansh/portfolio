@@ -103,6 +103,21 @@ ten 2048 px layers, about 250 MB of GPU memory with mipmaps), Neugal 0.4 s, and 
 - Stops start loading 2.6 stations ahead (disposed beyond 3.6), so they are ready on arrival.
 Result: no long task during the flight (was 2.4 s in total); two remain at page start, behind the loader.
 
+## Light mode and smoother stop loading (27 Dec 2026)
+
+- **Light mode** (`src/scripts/light.js`): on when the WebGL renderer is a software one (`isSoftwareRenderer` in
+  `quality.js`), so when the browser's graphics acceleration is off. Half resolution (down to 30%), a 150-segment mesh, no
+  multisampling, 6 volume steps, no surface grain or oil trail (`QUALITY` in `scene.js`), the phone data layers, every
+  4th Himachal elevation sample and every 2nd LiDAR return. Budget 20 fps. If frames stay over 100 ms for 4 s at the
+  lowest scale, `#slowNote` offers the plain version.
+- Test it with Chrome's `--disable-gpu`. Measured at 1904 x 945 on an i7-13700K: 22 to 43 fps at rest, was 3 to 6.
+- **Stops stay hidden until ready**: `loadStop` calls `world.warm(objects)`, which compiles the shaders, uploads the textures
+  and draws each part once into one pixel, one per frame, before the stop is shown. `gridGeometry` (`stop-kit.js`)
+  builds the large terrain grids in typed arrays.
+- With a GPU the longest frame while flying is 30 to 55 ms once Chrome's shader cache is warm. The first visit in a new
+  browser profile still has single 60 to 160 ms freezes: Chrome compiling its own page-drawing shaders. Drawing the labels
+  early behind the loader, and removing text shadows or blend modes, did not change them.
+
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

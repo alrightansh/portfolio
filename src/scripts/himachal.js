@@ -6,12 +6,13 @@
 // whose docstring describes every file; positions in hp-meta are u, v in 0..10000, v = 0 at the north.
 import * as THREE from "three";
 import { P } from "./config.js";
-import { fitBox, ramp, win, geometry, loadJson, loadImage, loadDem, buildWalls, wallVert, wallFrag, depthClearer,
+import { LIGHT } from "./light.js";
+import { fitBox, ramp, win, geometry, loadJson, loadImage, loadDem, gridGeometry, buildWalls, wallVert, wallFrag, depthClearer,
   makeScreenOf, makeViews, makeRig, RELIGHT, WINDOW, MAP_UV, sunDir, sunAt } from "./stop-kit.js";
 
 const BASE = "/himachal/";
 const V = "v2";
-const SMALL = matchMedia("(max-width: 768px)").matches;
+const SMALL = LIGHT || matchMedia("(max-width: 768px)").matches;
 const MAP_H = 1.9;          // north-south size in world units before fitting to the screen
 const EXAG = 2.6;           // relief drawn this many times taller than true scale in the state view
 const DEPTH = 0.03;         // the block's sides reach this far below sea level
@@ -319,7 +320,7 @@ export async function createHimachal(scene, dpr, stationZ) {
   const sm = SMALL ? "-sm" : ""; // phones: the data layers at half size
   const png = (n) => loadImage(loader, `${BASE}hp-${n}${sm}-${V}.webp`); // lossless
   const [dem, loss, albedo, normal, forest, snow1, snow2, snow3, snow4, trend, flood, floodMask, slide] = await Promise.all([
-    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, 2), // every 2nd sample: 260k vertices; the normal map carries the detail
+    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, LIGHT ? 4 : 2), // every 2nd sample: 260k vertices (light mode every 4th); the normal map carries the detail
     loadLoss(`${BASE}hp-loss-${V}.bin`),
     loadImage(loader, `${BASE}hp-albedo${k2}-${V}.jpg`), loadImage(loader, `${BASE}hp-normal${k2}-${V}.webp`),
     png("forest"), png("snow1"), png("snow2"), png("snow3"), png("snow4"), png("trend"),
@@ -351,7 +352,7 @@ export async function createHimachal(scene, dpr, stationZ) {
     uSlideK: { value: 0 }, uSlideT: { value: 0 },
   };
   const terrain = new THREE.Mesh(
-    new THREE.PlaneGeometry(size.x, size.y, dem.w - 1, dem.h - 1).setAttribute("aElev", new THREE.BufferAttribute(dem.norm, 1)),
+    gridGeometry(size.x, size.y, dem.w, dem.h).setAttribute("aElev", new THREE.BufferAttribute(dem.norm, 1)),
     mat(terrainVert, terrainFrag, tu, { depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
   const wu = { ...shared, uShow: { value: 0 }, uDepth: { value: DEPTH } };
   const walls = new THREE.Mesh(buildWalls(dem.norm, dem.w, dem.h, size), mat(wallVert, wallFrag, wu, { depthWrite: true, side: THREE.DoubleSide }));
