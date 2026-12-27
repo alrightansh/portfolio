@@ -1,10 +1,9 @@
 // The flight's states. Camera, UI and audio react to changes here (on), never to raw input.
-//   boot -> hero -> cruise <-> freeFlight -> approach -> inspect -> depart -> cruise
+//   boot -> hero -> cruise -> approach -> inspect -> depart -> cruise
 const EDGES = {
   boot: ["hero"],
   hero: ["cruise"],
-  cruise: ["hero", "freeFlight", "approach"],
-  freeFlight: ["cruise", "approach"],
+  cruise: ["hero", "approach"],
   approach: ["inspect", "cruise", "depart"],
   inspect: ["depart"],
   depart: ["cruise", "approach", "hero"],

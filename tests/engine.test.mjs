@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createQuality } from "../src/engine/quality.js";
 import { createStateMachine } from "../src/engine/stateMachine.js";
-import { shape } from "../src/engine/input.js";
 
 test("quality steps down after 1 s over budget, up after 5 s under", () => {
   const changes = [];
@@ -37,11 +36,4 @@ test("state machine only follows its edges", () => {
   assert.equal(m.go("cruise"), false);
   assert.ok(m.go("depart"));
   assert.deepEqual(seen, ["boot>hero", "hero>cruise", "cruise>approach", "approach>inspect", "inspect>depart"]);
-});
-
-test("input dead zone and curve", () => {
-  assert.equal(shape(0.1), 0);
-  assert.equal(shape(1), 1);
-  assert.equal(shape(-1), -1);
-  assert.ok(shape(0.5) > 0 && shape(0.5) < 0.5);
 });

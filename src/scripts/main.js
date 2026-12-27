@@ -239,7 +239,7 @@ const TIER_SCALE = { high: 1, medium: 0.85, low: 0.7 };
 const quality = createQuality({ budgetMs: COARSE ? 1000 / 30 : 1000 / 60, onChange: (t) => world.setScale(TIER_SCALE[t]) });
 // Motion advances in fixed 1/60 s steps (engine/clock.js), so the flight feels the same at 30, 60 or 144 fps.
 const clock = createClock({ step: 1 / 60, maxSub: 4 });
-// boot -> hero -> cruise -> approach -> inspect -> depart -> cruise (freeFlight arrives with the craft)
+// boot -> hero -> cruise -> approach -> inspect -> depart -> cruise
 const machine = createStateMachine("boot");
 machine.on((to) => { document.body.dataset.flight = to; });
 let debug = null;
