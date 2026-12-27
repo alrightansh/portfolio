@@ -3,6 +3,7 @@
 // continuous zoom runs from the whole planet down to the valley. context.json (Earth radii),
 // world-land.png, hp-relief.jpg and kangra-relief.jpg are built by tools/research/build_maps.py.
 import * as THREE from "three";
+import { loadImage } from "./stop-kit.js";
 
 export const R_KM = 6371;
 const WORLD_BOX = [0, 0, 2.4, 2.4];        // the whole disc of the globe with a margin, in Earth radii
@@ -136,9 +137,9 @@ export async function loadContext(base) {
   const res = await fetch(`${base}context.json`);
   if (!res.ok) throw new Error(`${base}context.json: HTTP ${res.status}`);
   const loader = new THREE.TextureLoader();
-  const [ctx, land, hp, kangra] = await Promise.all([res.json(), loader.loadAsync(`${base}world-land.webp`),
-    loader.loadAsync(`${base}hp-relief.jpg`), loader.loadAsync(`${base}kangra-relief.jpg`)]);
-  for (const t of [land, hp, kangra]) t.flipY = false; // row 0 is north, as in the data
+  // decoded off the main thread (stop-kit loadImage); row 0 is north, as in the data
+  const [ctx, land, hp, kangra] = await Promise.all([res.json(), loadImage(loader, `${base}world-land.webp`),
+    loadImage(loader, `${base}hp-relief.jpg`), loadImage(loader, `${base}kangra-relief.jpg`)]);
   // no mipmaps on the world raster: its longitude seam would pick a blurry level along the antimeridian
   land.generateMipmaps = false;
   land.minFilter = THREE.LinearFilter;
