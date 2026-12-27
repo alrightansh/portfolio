@@ -70,6 +70,7 @@ const ld = [
       justify-content: space-between; padding: 30px var(--pad); pointer-events: none; }
     .top-r { display: flex; align-items: center; gap: 36px; }
     #workLink { pointer-events: auto; }
+    #motionBtn { position: fixed; z-index: 30; bottom: 40px; left: calc(var(--pad) + 84px); }
     #audioBtn, #motionBtn { pointer-events: auto; cursor: pointer; display: inline-flex; gap: 10px; align-items: center;
       background: none; border: 0; color: inherit; font: inherit; padding: 0; }
     #audioBtn:focus-visible, #motionBtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
@@ -96,7 +97,8 @@ const ld = [
     #labels { position: fixed; z-index: 14; left: 50%; top: 52%; transform: translate(-50%, -50%);
       display: grid; pointer-events: none; }
     .st-label { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; text-align: center;
-      color: #fff; }
+      color: #fff; transition: opacity 0.28s ease; }
+    .st-label:not(.on) { opacity: 0; } /* leaving: gone before the next station's title arrives */
     .st-pre { font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; color: #bababa; margin-bottom: 10px; }
     .st-title { font-size: 8vw; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
     .st-title sup { font-size: 0.32em; color: #bababa; vertical-align: top; margin-left: 0.08em; }
@@ -286,6 +288,7 @@ const ld = [
       #outroBtn { top: 62%; padding: 16px 38px; }
       #outroWork { top: calc(62% + 100px); font-size: 12px; white-space: nowrap; }
       .top-r { flex: 1; justify-content: space-between; }
+      #motionBtn { bottom: var(--bottom); left: calc(var(--pad) + 64px); }
 
       #ticks { height: 56px; bottom: env(safe-area-inset-bottom); }
       #loaderPct { bottom: var(--bottom); }
@@ -316,6 +319,35 @@ const ld = [
       .rs-place { font-size: 10px; }
       .rs-place.big { font-size: 12px; }
       .rs-place.state { font-size: 9px; }
+    }
+    /* short landscape screens (phones on their side, small laptop windows): everything tighter, nothing stacked */
+    @media (min-width: 769px) and (max-height: 600px) {
+      .top { padding-top: 20px; }
+      .bl, .br, #motionBtn { bottom: 18px; }
+      .hero { font-size: min(12vw, 24vh); }
+      #heroA { top: 48px; } #heroB { bottom: 44px; }
+      #heroP { font-size: 12px; line-height: 1.45; max-width: 56vw; }
+      #labels { top: 50%; }
+      .st-pre { font-size: 12px; margin-bottom: 4px; }
+      .st-title { font-size: min(8vw, 17vh); }
+      .st-post { font-size: min(2.56vw, 4.6vh); }
+      .st-cap { margin-top: 10px; font-size: 11.5px; line-height: 1.45; max-width: 64vw; }
+      .st-link { margin-top: 8px; font-size: 12px; }
+      .rs-head { top: 56px; max-width: 40vw; }
+      .rs-pre, .rs-idx, .rs-unit { font-size: 11px; }
+      .rs-title { margin-top: 4px; font-size: min(4vw, 9vh); }
+      .rs-sub, .rs-eq { display: none; }
+      .rs-more { margin-top: 6px; font-size: 11px; }
+      .rs-step { bottom: 52px; width: min(400px, 42vw); }
+      .rs-name { margin-top: 4px; font-size: min(22px, 5.4vh); }
+      .rs-text { margin-top: 6px; min-height: 0; font-size: 12px; line-height: 1.45; }
+      .rs-bar { margin-top: 8px; }
+      .rs-stat, #himachal .rs-stat { bottom: 64px; max-width: 34vw; }
+      .rs-num { font-size: min(5vw, 11vh); }
+      .rs-unit { margin-top: 4px; }
+      .rs-legend { margin-top: 6px; font-size: 10px; gap: 4px 10px; }
+      .rs-attr { bottom: 38px; font-size: 9px; max-width: 40vw; }
+      .rs-place { font-size: 10px; }
     }
   </style>
 </head>
@@ -362,13 +394,13 @@ const ld = [
     <a class="logo" href="/" aria-label="alrightansh home"><b>alright</b>ansh</a>
     <div class="top-r">
       <a class="caps" id="workLink" href="/work/" data-reveal="Work" aria-label="Work: case studies, experience and skills">Work</a>
-      <button class="caps" id="motionBtn" type="button" aria-pressed="true"><span id="motionLabel"></span></button>
       <button class="caps" id="audioBtn" type="button" aria-label="Toggle ambient audio">
         <span id="audioLabel"></span><span class="eq" id="eq"><i></i><i></i><i></i></span>
       </button>
     </div>
   </header>
   <a class="caps bl" href="https://www.linkedin.com/in/alrightansh/" rel="noopener" data-reveal="Share"></a>
+  <button class="caps" id="motionBtn" type="button" aria-pressed="true"><span id="motionLabel"></span></button>
   <span class="caps br" data-reveal="Made by Anshuman Choudhary"></span>
 
   <h1 class="hero" id="heroA" data-text="Anshuman">Anshuman Choudhary</h1>

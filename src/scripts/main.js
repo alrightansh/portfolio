@@ -215,13 +215,13 @@ addEventListener("keydown", (e) => {
 let motionPaused = REDUCED;
 const motionBtn = $("motionBtn");
 const motionLabel = swapper($("motionLabel"));
-motionLabel(motionPaused ? "Play motion" : "Pause motion");
-motionBtn.setAttribute("aria-pressed", String(!motionPaused));
-motionBtn.addEventListener("click", () => {
-  motionPaused = !motionPaused;
-  motionLabel(motionPaused ? "Play motion" : "Pause motion");
+const setMotionUi = () => {
+  motionLabel(motionPaused ? "Play" : "Pause");
+  motionBtn.setAttribute("aria-label", motionPaused ? "Play background motion" : "Pause background motion");
   motionBtn.setAttribute("aria-pressed", String(!motionPaused));
-});
+};
+setMotionUi();
+motionBtn.addEventListener("click", () => { motionPaused = !motionPaused; setMotionUi(); });
 // A hidden tab stops drawing on its own (no animation frames); audio sleeps with it.
 document.addEventListener("visibilitychange", () => audio.sleep(document.hidden));
 
@@ -235,7 +235,7 @@ $("audioBtn").addEventListener("click", () => {
 // Quality tiers from the measured frame time (engine/quality.js): over budget for 1 s steps down, comfortably under
 // for 5 s steps up. Budget: 60 fps on laptops and desktops, 30 fps on phones. Tiers set the render scale.
 const COARSE = matchMedia("(pointer: coarse)").matches;
-const TIER_SCALE = { high: 1, medium: 0.85, low: 0.7 };
+const TIER_SCALE = { high: 1, medium: 0.9, low: 0.8 }; // never softer than 80%: sharpness matters more than the last few fps
 const quality = createQuality({ budgetMs: COARSE ? 1000 / 30 : 1000 / 60, onChange: (t) => world.setScale(TIER_SCALE[t]) });
 // Motion advances in fixed 1/60 s steps (engine/clock.js), so the flight feels the same at 30, 60 or 144 fps.
 const clock = createClock({ step: 1 / 60, maxSub: 4 });

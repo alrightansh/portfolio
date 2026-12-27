@@ -230,19 +230,34 @@ export function makeResearchHud(root, stages, terms, stageOf, subOf) {
     legendTimer = setTimeout(() => { legend.replaceChildren(...items.map(legendItem)); legend.classList.toggle("on", items.length > 0); }, 300);
   };
   const fade = (el, a) => { el.style.opacity = a > 0.004 ? a.toFixed(3) : "0"; };
+  // Map place names never sit on the HUD's text: boxes of the text blocks, refreshed a few times a second.
+  const blockEls = [".rs-head", ".rs-step", ".rs-stat", ".rs-attr", ".rs-eq"].map((s) => q$(s)).filter(Boolean);
+  let blocks = [], blocksAt = 0;
+  const hits = (x0, y0, x1, y1) => blocks.some((b) => x1 > b.left - 6 && x0 < b.right + 6 && y1 > b.top - 4 && y0 < b.bottom + 4);
   return {
     // Map overlay from research.overlay(): labels [{name, cls, x, y, a}], north and scale; null when hidden.
     place(o) {
       const list = o && shown ? o.labels : [];
       while (pins.length < list.length) pins.push(pinHost.appendChild(document.createElement("div")));
+      const now = performance.now();
+      if (list.length && now - blocksAt > 250) {
+        blocksAt = now;
+        blocks = blockEls.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      }
       pins.forEach((el, i) => {
         const p = list[i];
-        fade(el, p ? p.a : 0);
-        if (!p || p.a <= 0.004) return;
+        if (!p || p.a <= 0.004) { fade(el, 0); return; }
         const cls = `rs-place ${p.cls}`;
-        if (el.textContent !== p.name || el.className !== cls) { el.textContent = p.name; el.className = cls; }
-        const shift = el.classList.contains("big") ? " translate(-50%, -50%)" : el.classList.contains("flip") ? " translateX(-100%)" : "";
+        if (el.textContent !== p.name || el.className !== cls) {
+          el.textContent = p.name; el.className = cls;
+          el._w = el.offsetWidth; el._h = el.offsetHeight; // measured once per name
+        }
+        const big = el.classList.contains("big"), flip = el.classList.contains("flip");
+        const shift = big ? " translate(-50%, -50%)" : flip ? " translateX(-100%)" : "";
         el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)${shift}`;
+        const w = el._w || 0, h = el._h || 0;
+        const x0 = big ? p.x - w / 2 : flip ? p.x - w : p.x, y0 = big ? p.y - h / 2 : p.y - 8; // .rs-place margin-top
+        fade(el, hits(x0, y0, x0 + w, y0 + h) ? 0 : p.a);
       });
       const n = o && shown ? o.north : null, s = o && shown ? o.scale : null;
       fade(north, n ? n.a : 0);
