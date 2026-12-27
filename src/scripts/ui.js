@@ -262,7 +262,8 @@ export function makeResearchHud(root, stages, terms, stageOf, subOf) {
       const n = o && shown ? o.north : null, s = o && shown ? o.scale : null;
       fade(north, n ? n.a : 0);
       if (n && n.a > 0.004) north.style.transform = `translate(${n.x.toFixed(1)}px, ${n.y.toFixed(1)}px) rotate(${n.rot.toFixed(3)}rad) scaleY(${n.sy.toFixed(3)})`;
-      fade(scale, s ? s.a : 0);
+      // the scale bar steps aside from text too
+      fade(scale, s && !hits(s.x, s.y - 16, s.x + Math.max(s.w, 50), s.y + 4) ? s.a : 0);
       if (s && s.a > 0.004) {
         scale.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
         scaleBar.style.width = `${s.w.toFixed(1)}px`;
