@@ -80,6 +80,17 @@ The drone (Phase 2) was tried and removed at the owner's request: no craft, no f
 Tests: `npm test` (node:test): fixed-step determinism at 30/60/144 fps, stall cap, rope length (< 0.5%) and catenary
 sag (< 3%), quality tier timing, state edges.
 
+## Text layout rules (overlap audit, 27 Dec 2026)
+
+- Checked by flying the whole site at 1280x800, 1440x900, 1366x768, 1920x1080, 390x844, 768x1024, 844x390, 740x360
+  and 667x375 and testing every pair of visible text blocks for intersection: none left (stage titles mid-roll are
+  clipped by their own masks).
+- Short landscape screens (`orientation: landscape` and height up to 600 px, phones on their side included) get a
+  compact layout at the end of `index.astro`'s styles; under 769 px wide it also undoes the portrait phone layout.
+- Leaving station labels fade out in 0.28 s so they never sit under the next title.
+- Map place names and the scale bar hide while they would cross the HUD's text (`makeResearchHud().place`).
+- The motion button ("Pause" / "Play") sits in the footer beside Share; header and footer buttons take the label size.
+
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

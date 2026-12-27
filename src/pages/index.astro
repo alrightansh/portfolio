@@ -72,7 +72,7 @@ const ld = [
     #workLink { pointer-events: auto; }
     #motionBtn { position: fixed; z-index: 30; bottom: 40px; left: calc(var(--pad) + 84px); }
     #audioBtn, #motionBtn { pointer-events: auto; cursor: pointer; display: inline-flex; gap: 10px; align-items: center;
-      background: none; border: 0; color: inherit; font: inherit; padding: 0; }
+      background: none; border: 0; color: inherit; font-family: inherit; font-weight: inherit; letter-spacing: inherit; padding: 0; }
     #audioBtn:focus-visible, #motionBtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
     .eq { display: inline-flex; gap: 3px; align-items: center; height: 12px; }
     .eq i { width: 3px; height: 3px; border-radius: 2px; background: var(--fg); }
@@ -321,11 +321,24 @@ const ld = [
       .rs-place.state { font-size: 9px; }
     }
     /* short landscape screens (phones on their side, small laptop windows): everything tighter, nothing stacked */
-    @media (min-width: 769px) and (max-height: 600px) {
-      .top { padding-top: 20px; }
-      .bl, .br, #motionBtn { bottom: 18px; }
-      .hero { font-size: min(12vw, 24vh); }
-      #heroA { top: 48px; } #heroB { bottom: 44px; }
+    @media (orientation: landscape) and (max-height: 600px) {
+      .top { padding: 20px var(--pad) 0; }
+      .bl, .br, #motionBtn, #hint { bottom: 18px; }
+      #motionBtn { left: calc(var(--pad) + 84px); }
+      /* undo the portrait phone layout (small phones on their side are under 769 px wide) */
+      #labels { left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: max-content; max-width: 86vw; }
+      .st-label { height: auto; justify-content: flex-start; }
+      .st-title + *, .st-title + .st-cap, .st-title + .st-post { margin-top: 10px; }
+      .st-title { white-space: nowrap; line-height: 1; }
+      .st-post { max-width: 70vw; }
+      .rs-stat, #himachal .rs-stat { top: auto; left: auto; right: var(--pad); display: block; text-align: right; }
+      .rs-step, #himachal .rs-step { right: auto; }
+      .rs-attr { left: auto; text-align: right; }
+      .rs-more { position: static; display: inline-block; }
+      .rs-legend { width: auto; justify-content: flex-end; }
+      .rs-bar i { width: 18px; } .rs-bar i.on { width: 28px; }
+      .hero { font-size: min(12vw, 22vh); }
+      #heroA { top: 52px; } #heroB { bottom: 48px; }
       #heroP { font-size: 12px; line-height: 1.45; max-width: 56vw; }
       #labels { top: 50%; }
       .st-pre { font-size: 12px; margin-bottom: 4px; }
@@ -338,7 +351,7 @@ const ld = [
       .rs-title { margin-top: 4px; font-size: min(4vw, 9vh); }
       .rs-sub, .rs-eq { display: none; }
       .rs-more { margin-top: 6px; font-size: 11px; }
-      .rs-step { bottom: 52px; width: min(400px, 42vw); }
+      .rs-step, #himachal .rs-step { bottom: 52px; width: min(400px, 42vw); }
       .rs-name { margin-top: 4px; font-size: min(22px, 5.4vh); }
       .rs-text { margin-top: 6px; min-height: 0; font-size: 12px; line-height: 1.45; }
       .rs-bar { margin-top: 8px; }
@@ -350,6 +363,14 @@ const ld = [
       .rs-attr { bottom: 18px; right: calc(var(--pad) + 250px); font-size: 9px; max-width: 46vw; } /* beside "Made by" */
       #himachal .rs-stat { bottom: 74px; }
       .rs-place { font-size: 10px; }
+      #outroLabel { top: 34%; width: auto; font-size: min(7vw, 13vh); white-space: nowrap; }
+      #outroBtn { top: 56%; padding: 12px 30px; }
+      #outroWork { top: calc(56% + 72px); }
+    }
+    /* small phones on their side: no "Made by" in the footer, so the credits can sit right */
+    @media (orientation: landscape) and (max-height: 600px) and (max-width: 768px) {
+      .rs-attr { right: var(--pad); max-width: 52vw; }
+      #hint { display: none; } /* no room for it in the header or above the credits */
     }
   </style>
 </head>
