@@ -36,6 +36,8 @@ export function createWorld(canvas) {
   const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 80);
   const CAM_BASE = new THREE.Vector3(0, 1.2, 5.5);
   const LOOK = new THREE.Vector3(0, 0.1, 0);
+  const CAM_FLOOR = 0.32;
+  const NO_FOLLOW = { x: 0, y: 0, z: 0, lx: 0, ly: 0, lz: 0, roll: 0, fov: 0, shakeX: 0, shakeY: 0 };
 
   const plane = new THREE.PlaneGeometry(60, 60, QUALITY.segments, QUALITY.segments);
   plane.rotateX(-Math.PI / 2);
@@ -267,12 +269,16 @@ export function createWorld(canvas) {
         LOOK.z + Math.cos(yaw) * Math.cos(pitch) * dist);
       camera.position.y += (1 - intro.eased) * 8;
       camera.position.z += cam.w;
-      camera.lookAt(LOOK.x, LOOK.y, LOOK.z + cam.w);
-      camera.rotation.x += cam.velFx * P.scrollRotateX;
-      camera.rotation.y += cam.velFx * P.scrollRotateY;
-      camera.rotation.z += cam.velFx * P.scrollRotateZ;
+      // follow rig (drone.js / main.js): a spring offset after the drone, look-ahead along its velocity
+      const f = cam.follow || NO_FOLLOW;
+      camera.position.x += f.x; camera.position.y += f.y; camera.position.z += f.z;
+      camera.position.y = Math.max(camera.position.y, CAM_FLOOR); // never into the terrain (its relief stays under 0.2)
+      camera.lookAt(LOOK.x + f.x + f.lx, LOOK.y + f.y + f.ly, LOOK.z + cam.w + f.z + f.lz);
+      camera.rotation.x += cam.velFx * P.scrollRotateX + f.shakeX;
+      camera.rotation.y += cam.velFx * P.scrollRotateY + f.shakeY;
+      camera.rotation.z += cam.velFx * P.scrollRotateZ + f.roll;
       const baseFov = innerWidth <= 768 ? 75 : 52;
-      camera.fov = Math.max(15, Math.min(baseFov + cam.velFx * P.scrollZoom, 110));
+      camera.fov = Math.max(15, Math.min(baseFov + cam.velFx * P.scrollZoom + f.fov, 110));
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 

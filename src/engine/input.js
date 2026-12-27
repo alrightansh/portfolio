@@ -44,7 +44,7 @@ export function createInput(target = window, { dead = 0.12, expo = 1.6 } = {}) {
   return {
     state,
     get idleSeconds() { return (performance.now() - lastUse) / 1000; },
-    enable(on) { enabled = on; if (!on) { down.clear(); stick.id = null; } },
+    enable(on) { enabled = on; lastUse = performance.now(); if (!on) { down.clear(); stick.id = null; } },
     poll() {
       let p = axis("pitch"), r = axis("roll"), t = axis("throttle");
       if (stick.id !== null) {
@@ -65,6 +65,7 @@ export function createInput(target = window, { dead = 0.12, expo = 1.6 } = {}) {
       state.pitch = clamp(p); state.roll = clamp(r); state.throttle = clamp(t);
       state.interact = pressInteract; state.exit = pressExit;
       state.active = enabled && (state.pitch !== 0 || state.roll !== 0 || state.throttle !== 0);
+      if (state.active) lastUse = performance.now(); // a held key or stick is use, not idling
       return state;
     },
     endFrame() { pressInteract = pressExit = false; },

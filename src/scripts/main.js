@@ -14,6 +14,7 @@ import { STATIONS, OUTRO } from "./content.js";
 import { createClock } from "../engine/clock.js";
 import { createQuality } from "../engine/quality.js";
 import { createStateMachine } from "../engine/stateMachine.js";
+import { createPilot } from "./pilot.js";
 
 const FONT = "'Overused Grotesk', system-ui, sans-serif";
 const INTRO_MS = 3500;
@@ -170,6 +171,7 @@ function stepStop(dir) {
 addEventListener("wheel", (e) => {
   if (!booted) return;
   e.preventDefault();
+  if (pilot.free) pilot.handBack(); // scrolling hands control back
   if (REDUCED) { stepAcc += e.deltaY; if (Math.abs(stepAcc) > 60) { stepStop(Math.sign(stepAcc)); stepAcc = 0; } return; }
   const k = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1;
   target = Math.max(0, Math.min(MAX_SCROLL, target + e.deltaY * k));
@@ -186,7 +188,7 @@ addEventListener("pointermove", (e) => {
   pointer.x = e.clientX; pointer.y = e.clientY; pointer.has = true;
   const { nx, ny } = world.pointer(e);
   if (e.pointerType !== "touch") { orbit.yawT = 0.18 * nx; orbit.pitchT = -0.08 * ny; orbit.active = true; }
-  if (drag && booted && !REDUCED) {
+  if (drag && booted && !REDUCED && !pilot.free) {
     const gain = e.pointerType === "touch" ? TOUCH_GAIN : 1;
     const d = (dragY - e.clientY) * gain, now = performance.now();
     const v = d / Math.max(1, now - dragT) * 1000;
@@ -205,7 +207,7 @@ addEventListener("pointerup", (e) => {
 addEventListener("pointercancel", () => { drag = false; fling = 0; });
 document.addEventListener("pointerleave", () => { world.leave(); orbit.active = false; orbit.yawT = orbit.pitchT = 0; });
 addEventListener("keydown", (e) => {
-  if (!booted) return;
+  if (!booted || pilot.free) return; // free flight: the keys fly the drone (engine/input.js)
   const step = { ArrowDown: 160, PageDown: innerHeight, " ": innerHeight, ArrowUp: -160, PageUp: -innerHeight }[e.key];
   if (step && REDUCED) stepStop(Math.sign(step));
   else if (step) target = Math.max(0, Math.min(MAX_SCROLL, target + step));
@@ -242,6 +244,9 @@ const clock = createClock({ step: 1 / 60, maxSub: 4 });
 // boot -> hero -> cruise -> approach -> inspect -> depart -> cruise (freeFlight arrives with the craft)
 const machine = createStateMachine("boot");
 machine.on((to) => { document.body.dataset.flight = to; });
+// the survey drone: chases the scroll target, or flies free after "Take control" (pilot.js)
+const pilot = createPilot({ scene: world.scene, machine, reduced: REDUCED, camBaseZ: CAM0,
+  zRange: [P.outroButtonZ + 14, CAM0 - 2.7] });
 let debug = null;
 if (new URLSearchParams(location.search).has("debug")) {
   document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/debug.css" }));
@@ -261,14 +266,18 @@ function stepFlight(h) {
     fling *= Math.exp(-FLING_FRICTION * h);
   }
   prevSmooth = smooth;
-  if (REDUCED) smooth = target; // reduced motion: cut, never fly
+  if (pilot.free) { // free flight: the scroll position follows the drone, so handing back carries on from here
+    target = smooth = Math.max(0, Math.min(MAX_SCROLL, scrollFor(CAM0 - pilot.freeCamZ)));
+  } else if (REDUCED) smooth = target; // reduced motion: cut, never fly
   else smooth += (target - smooth) * 0.08;
+  if (booted) pilot.step(h, CAM0 - distFor(smooth));
   const travelled = distFor(smooth) / K;
   const x = Math.abs(travelled - vel.last);
   vel.last = travelled;
   vel.base += (x - vel.base) * 0.04;
   // reduced motion: no camera roll or zoom kick on fast scrolls
-  const c = REDUCED ? 0 : 1 - Math.exp(-(0.18 * Math.max(0, x - vel.base)));
+  // (and none in free flight: the drone's own bank and speed drive the camera there)
+  const c = REDUCED || pilot.free ? 0 : 1 - Math.exp(-(0.18 * Math.max(0, x - vel.base)));
   vel.fx += (c - vel.fx) * (c > vel.fx ? 0.09 : 0.04);
   const rate = orbit.active ? 0.05 : 0.02;
   orbit.pitch += (orbit.pitchT - orbit.pitch) * rate;
@@ -282,7 +291,7 @@ function flightState(camZ, pinned) {
   const nearStop = STOP_DEFS.some((d) => camZ < d.z + P.researchView + 4 && camZ > d.z - 2);
   if (st === "hero" && smooth > 40) machine.go("cruise");
   else if (st === "cruise" && smooth <= 40) machine.go("hero");
-  else if ((st === "cruise" || st === "depart") && nearStop) machine.go("approach");
+  else if ((st === "cruise" || st === "depart" || st === "freeFlight") && nearStop) machine.go("approach");
   else if (st === "approach" && pinned) machine.go("inspect");
   else if (st === "approach" && !nearStop) machine.go("cruise");
   else if (st === "inspect" && !pinned) machine.go("depart");
@@ -303,7 +312,8 @@ function frame(now) {
   const w = -distFor(drawn);
 
   const ambientDt = motionPaused ? 0 : dt; // paused: the terrain, dust and stations hold still
-  const { camZ, tunnel, time } = world.update(ambientDt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm }, intro);
+  const follow = pilot.frame(dt, alpha, booted && introDone && machine.state !== "inspect");
+  const { camZ, tunnel, time } = world.update(ambientDt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm, follow }, intro);
   if (stations) stations.update(ambientDt, camZ, time, world.pointerNDC, world.presence, world.speedFactor);
   if (booted && (++stopTick & 15) === 0) manageStops(camZ, CAM0 - distFor(target));
   let pinned = false;
