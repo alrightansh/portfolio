@@ -36,8 +36,21 @@ export async function loadJson(url) {
   return res.json();
 }
 
+// Images decode off the main thread (createImageBitmap), with no colour conversion or premultiplying, so data layers
+// keep their exact values and nothing blocks the page while a stop loads. Falls back to the plain loader.
 export async function loadImage(loader, url) {
-  const t = await loader.loadAsync(url);
+  let t;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: "none" });
+    t = new THREE.Texture(bmp);
+    t.needsUpdate = true;
+    t.addEventListener("dispose", () => bmp.close && bmp.close());
+  } catch (err) {
+    if (String(err).includes("HTTP")) throw err;
+    t = await loader.loadAsync(url);
+  }
   t.flipY = false; // row 0 is north, as in the data
   t.anisotropy = 4;
   return t;

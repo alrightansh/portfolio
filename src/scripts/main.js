@@ -378,7 +378,8 @@ const STOP_DEFS = [
   { key: "lidar", create: createLidar, z: LI_Z }, { key: "research", create: createResearch, z: RS_Z },
   { key: "energy", create: createEnergy, z: EN_Z }, { key: "himachal", create: createHimachal, z: HP_Z },
 ];
-const LOAD_AHEAD = P.statSpacing * 1.6, DISPOSE_BEYOND = P.statSpacing * 3; // world units along the flight
+// Loads start well before arrival so a stop is ready (and its textures uploaded) by the time it is on screen.
+const LOAD_AHEAD = P.statSpacing * 2.6, DISPOSE_BEYOND = P.statSpacing * 3.6; // world units along the flight
 const stopState = {}; // key -> "loading" | { stop, objects }
 let loadingKey = null;
 function disposeObject(o) {

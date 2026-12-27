@@ -368,16 +368,25 @@ export function createWorld(canvas) {
 
     // Compile every shader and upload every texture now, hidden stops included, so nothing stalls the first frame a
     // stop comes into view.
-    warm() {
+    // Textures go up one per frame, so a stop arriving never blocks the page in one long stall.
+    async warm() {
       const hidden = [];
       scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
       let done;
       try { done = renderer.compileAsync(scene, camera); } finally { hidden.forEach((o) => { o.visible = false; }); }
+      const pending = [];
       const seen = new Set();
       scene.traverse((o) => {
         const u = o.material && o.material.uniforms;
-        if (u) for (const k in u) { const t = u[k].value; if (t && t.isTexture && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } }
+        if (u) for (const k in u) {
+          const t = u[k].value;
+          if (t && t.isTexture && !seen.has(t) && !renderer.properties.get(t).__webglTexture) { seen.add(t); pending.push(t); }
+        }
       });
+      for (const t of pending) {
+        await new Promise((r) => requestAnimationFrame(() => r()));
+        renderer.initTexture(t);
+      }
       return done;
     },
 

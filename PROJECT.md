@@ -91,6 +91,18 @@ sag (< 3%), quality tier timing, state edges.
 - Map place names and the scale bar hide while they would cross the HUD's text (`makeResearchHud().place`).
 - The motion button ("Pause" / "Play") sits in the footer beside Share; header and footer buttons take the label size.
 
+## Hangs fixed (27 Dec 2026)
+
+Cause: since stops load on approach, each stop's build ran mid-scroll on the main thread. Measured (long tasks,
+software GPU): Himachal 1.3 s in one block (1.5 s of `texSubImage2D`: decoding and uploading two 4096 px images plus
+ten 2048 px layers, about 250 MB of GPU memory with mipmaps), Neugal 0.4 s, and a 1-million-vertex Himachal mesh.
+- `loadImage` (`stop-kit.js`) decodes with `createImageBitmap` off the main thread (no colour conversion, no
+  premultiply, so data layers stay exact); falls back to `TextureLoader`.
+- `world.warm()` uploads one texture per animation frame instead of all at once.
+- Himachal uses the 2k albedo and normal maps and every second elevation sample (260k vertices) on every screen.
+- Stops start loading 2.6 stations ahead (disposed beyond 3.6), so they are ready on arrival.
+Result: no long task during the flight (was 2.4 s in total); two remain at page start, behind the loader.
+
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

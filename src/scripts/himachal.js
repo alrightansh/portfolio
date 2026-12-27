@@ -315,11 +315,11 @@ function buildPoints(items, at, size) {
 export async function createHimachal(scene, dpr, stationZ) {
   const loader = new THREE.TextureLoader();
   const meta = await loadJson(`${BASE}hp-meta-${V}.json`);
-  const k2 = SMALL ? "-2k" : "";
+  const k2 = "-2k"; // 2k on every screen: the map never covers more than about 1,100 px, and 4k cost 250 MB of GPU
   const sm = SMALL ? "-sm" : ""; // phones: the data layers at half size
   const png = (n) => loadImage(loader, `${BASE}hp-${n}${sm}-${V}.webp`); // lossless
   const [dem, loss, albedo, normal, forest, snow1, snow2, snow3, snow4, trend, flood, floodMask, slide] = await Promise.all([
-    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, SMALL ? 2 : 1),
+    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, 2), // every 2nd sample: 260k vertices; the normal map carries the detail
     loadLoss(`${BASE}hp-loss-${V}.bin`),
     loadImage(loader, `${BASE}hp-albedo${k2}-${V}.jpg`), loadImage(loader, `${BASE}hp-normal${k2}-${V}.webp`),
     png("forest"), png("snow1"), png("snow2"), png("snow3"), png("snow4"), png("trend"),
