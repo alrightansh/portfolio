@@ -80,29 +80,6 @@ Baseline (live, 26 Dec 2026, before Phase 0): 41.5 MB before the hero was usable
 Tests: `npm test` (node:test): fixed-step determinism at 30/60/144 fps, stall cap, rope length (< 0.5%) and catenary
 sag (< 3%), quality tier timing, state edges, input curve, a Rapier ball resting on a heightfield.
 
-## The drone and camera (Phase 2)
-
-- `src/engine/craft.js`: force-based flight in metres (1 world unit = 10 m). Thrust along the body's up axis,
-  gravity, quadratic drag (1/2 rho v^2 CdA, against wind), ground effect within a rotor diameter, turbulence low over
-  the terrain, soft bounds, soft bounce on the terrain (no crash state). Attitude by PD towards a desired pitch and
-  roll, so it always levels itself. Chase mode: damped spring to the target (zeta 0.8, error capped at 9 m) with the
-  target's velocity and acceleration fed forward; at the tilt limit, altitude wins. Free mode: stick sets tilt;
-  centred, the craft tilts against its drift and brakes to a hover; throttle sets climb rate.
-- `src/scripts/pilot.js`: where the drone goes per flight state. Hero: landed right of the name. Cruise and approach:
-  ahead of and below the camera, under the glyphs. Inspect (map stop): parked up and behind the camera, out of the
-  composed shot. "Take control" (`#flyBtn`, shown while cruising) enters free flight; Esc, the wheel, 6 s idle or
-  reaching a map stop hand back. In free flight the scroll position follows the drone, so handing back carries on
-  from where it is.
-- Camera: the scripted shot stays the base (so every stop keeps its composition); a critically damped spring adds the
-  drone's offset from its target (gain by state: cruise 0.55, approach 0.25, inspect 0, free 1), look-ahead along its
-  velocity, a little roll into turns, up to 8 degrees of FOV with speed, and shake from trauma squared on hard
-  terrain hits in free flight. The camera never drops below y 0.32 (the relief stays under 0.2). The scroll-speed
-  roll kick is off in free flight. Reduced motion: no follow, roll, FOV change or shake.
-- `src/scripts/drone.js`: original design, a dark hull with a light edge, X arms, rotor blur that follows thrust, a
-  blinking gold nav light, a coral tail light, a contact shadow.
-- Tests (`tests/craft.test.mjs`): chase settles with slight overshoot, banks into a sideways move, a far jump does not
-  lunge past, stick flies and centred stick hovers, a dive bounces and never goes under, same flight at 30/60/144 fps.
-
 ## Hard constraint: Content Security Policy
 
 `public/_headers` (live) and `security-headers.conf` (Docker) send `script-src 'self'; style-src 'self'`. Therefore:

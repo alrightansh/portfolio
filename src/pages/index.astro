@@ -229,16 +229,6 @@ const ld = [
       font-size: 14px; letter-spacing: 0.02em; text-transform: uppercase; border-bottom: 1px solid currentColor;
       opacity: 0; pointer-events: none; transition: opacity 360ms ease 200ms, color 0.35s ease; }
     #outroWork:hover { color: var(--accent); }
-    /* free flight: offered while cruising between stops, kept while flying */
-    .fly { position: fixed; z-index: 20; left: 50%; bottom: 92px; transform: translateX(-50%); text-align: center;
-      opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s; }
-    body[data-flight="cruise"] .fly, body[data-flight="freeFlight"] .fly { opacity: 1; visibility: visible; }
-    #flyBtn { pointer-events: auto; cursor: pointer; font: inherit; color: var(--fg); background: rgba(7, 9, 15, 0.55);
-      border: 1px solid rgba(143, 211, 255, 0.45); padding: 9px 16px; transition: border-color 0.3s ease, color 0.3s ease; }
-    #flyBtn:hover, #flyBtn[aria-pressed="true"] { border-color: #ffd27a; color: #ffd27a; }
-    #flyBtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
-    .fly-help { margin: 10px 0 0; font-size: 12px; letter-spacing: 0.02em; color: var(--dim); white-space: nowrap; }
-
     /* the plain version: hidden while the flight runs, shown by .no-flight (main.js, fallback.js) or without script */
     #fallback { display: none; }
     .no-flight #fallback { display: block; position: fixed; inset: 0; z-index: 100; overflow: auto; background: var(--bg); color: var(--fg); }
@@ -486,10 +476,6 @@ const ld = [
   <a id="outroBtn" href="https://www.linkedin.com/in/alrightansh/" rel="noopener">Say hello</a>
   <a id="outroWork" href="/work/">Or read the case studies</a>
   <nav id="ticks" aria-label="Stops"></nav>
-  <div class="fly" id="fly">
-    <button class="caps" id="flyBtn" type="button" aria-pressed="false">Take control</button>
-    <p class="fly-help" id="flyHelp" aria-live="polite"></p>
-  </div>
 
   <script>
     import "../scripts/main.js";
