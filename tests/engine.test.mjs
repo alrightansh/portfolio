@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createQuality, isSoftwareRenderer } from "../src/engine/quality.js";
+import { fetchOk } from "../src/engine/fetchOk.js";
 import { createStateMachine } from "../src/engine/stateMachine.js";
 
 test("quality steps down after 1 s over budget, up after 5 s under", () => {
@@ -27,13 +28,6 @@ test("quality ignores stalls", () => {
   assert.equal(q.tier, "high");
 });
 
-test("a longer stall limit counts very slow frames (light mode)", () => {
-  const q = createQuality({ budgetMs: 50, stallMs: 1000 });
-  for (let i = 0; i < 10; i++) q.sample(330);
-  assert.equal(q.tier, "low");
-  assert.ok(q.emaMs > 100);
-});
-
 test("software renderers are recognised, graphics cards are not", () => {
   for (const name of ["ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -52,4 +46,15 @@ test("state machine only follows its edges", () => {
   assert.equal(m.go("cruise"), false);
   assert.ok(m.go("depart"));
   assert.deepEqual(seen, ["boot>hero", "hero>cruise", "cruise>approach", "approach>inspect", "inspect>depart"]);
+});
+
+test("fetchOk tries again after dropouts and busy servers, not after a missing file", async () => {
+  const run = async (answers) => {
+    let calls = 0;
+    const get = async () => { const a = answers[Math.min(calls++, answers.length - 1)]; if (a === 0) throw new TypeError("Failed to fetch"); return { ok: a === 200, status: a }; };
+    try { return { status: (await fetchOk("/x", { get, wait: async () => {} })).status, calls }; } catch (err) { return { error: err.message, calls }; }
+  };
+  assert.deepEqual(await run([0, 503, 200]), { status: 200, calls: 3 });
+  assert.deepEqual(await run([404]), { error: "/x: HTTP 404", calls: 1 });
+  assert.deepEqual(await run([0]), { error: "Failed to fetch", calls: 5 });
 });

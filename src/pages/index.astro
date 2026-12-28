@@ -73,12 +73,10 @@ const ld = [
     #motionBtn { position: fixed; z-index: 30; bottom: 40px; left: calc(var(--pad) + 84px); }
     #audioBtn, #motionBtn { pointer-events: auto; cursor: pointer; display: inline-flex; gap: 10px; align-items: center;
       background: none; border: 0; color: inherit; font-family: inherit; font-weight: inherit; letter-spacing: inherit; padding: 0; }
-    #slowNote { position: fixed; z-index: 40; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(420px, calc(100vw - 32px));
-      box-sizing: border-box; padding: 16px 18px; background: var(--bg); color: var(--fg); border: 1px solid rgba(143, 211, 255, 0.35); font-size: 14px; }
-    #fallback:focus { outline: none; }
-    #slowNote[hidden] { display: none; }
-    #slowNote p { margin: 0 0 12px; }
-    #slowNote button { margin-right: 18px; padding: 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+    /* a map still downloading where the visitor is waiting for it */
+    #mapWait { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 20px;
+      opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+    #mapWait.on { opacity: 1; transition-delay: 0.4s; }
     #audioBtn:focus-visible, #motionBtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
     .eq { display: inline-flex; gap: 3px; align-items: center; height: 12px; }
     .eq i { width: 3px; height: 3px; border-radius: 2px; background: var(--fg); }
@@ -394,13 +392,16 @@ const ld = [
   <noscript><link rel="stylesheet" href="/flight-noscript.css" /></noscript>
   <script src="/fallback.js" defer></script>
 
-  <main id="fallback" tabindex="-1" aria-labelledby="fb-title">
+  <main id="fallback" aria-labelledby="fb-title">
     <div class="fb-wrap">
       <p class="fb-kicker"><b>alright</b>ansh</p>
       <h2 class="fb-title" id="fb-title">Anshuman Choudhary</h2>
       <p class="fb-lead">Geospatial engineer from Himachal Pradesh. I migrate utility networks to Esri, engineer the spatial data
         behind them, read the planet from satellites, and tell great stories from complex data through maps.</p>
-      <p class="fb-note">This is the plain version of the page. The 3D flight needs JavaScript and WebGL, and could not start here.</p>
+      <p class="fb-note" id="fbNote">This is the plain version of the page. The 3D flight needs JavaScript and WebGL, and could not start here.</p>
+      <p class="fb-note" id="fbNoGpu" hidden>This is the plain version of the page. The 3D flight needs a graphics card, and this
+        browser is not using one. Turn on graphics acceleration in the browser's settings (in Chrome: Settings, System, "Use
+        graphics acceleration when available"), restart the browser and open this page again.</p>
       <nav class="fb-work" aria-label="Case studies">
         <a href="/work/">Work and experience</a><a href="/work/utility-network/">Utility networks</a>
         <a href="/work/utilities-in-3d/">Utilities in 3D</a><a href="/work/ai/">AI meets GIS</a><a href="/work/research/">Research</a>
@@ -430,10 +431,7 @@ const ld = [
   </header>
   <a class="caps bl" href="https://www.linkedin.com/in/alrightansh/" rel="noopener" data-reveal="Share"></a>
   <button class="caps" id="motionBtn" type="button" aria-pressed="true"><span id="motionLabel"></span></button>
-  <div role="status"><div id="slowNote" hidden>
-    <p>Your browser is drawing this without a graphics card, so it runs slowly. Turning on graphics acceleration in its settings makes it smooth.</p>
-    <button id="slowPlain" type="button">Open the plain version</button><button id="slowStay" type="button">Stay here</button>
-  </div></div>
+  <p id="mapWait" aria-hidden="true">Loading the map...</p>
   <span class="caps br" data-reveal="Made by Anshuman Choudhary"></span>
 
   <h1 class="hero" id="heroA" data-text="Anshuman">Anshuman Choudhary</h1>

@@ -1,5 +1,5 @@
-// Light mode: true when the browser draws WebGL without a graphics card (hardware acceleration off, no usable GPU, a
-// virtual machine). Read once from a throwaway context, before the scene picks its settings.
+// True when the browser would draw WebGL on the processor instead of a graphics card (graphics acceleration off, no
+// usable GPU, a virtual machine). Read once from a throwaway context. The flight does not start then (main.js).
 import { isSoftwareRenderer } from "../engine/quality.js";
 
 function rendererName() {
@@ -11,4 +11,4 @@ function rendererName() {
   if (lose) lose.loseContext();
   return name;
 }
-export const LIGHT = isSoftwareRenderer(rendererName());
+export const NO_GPU = isSoftwareRenderer(rendererName());

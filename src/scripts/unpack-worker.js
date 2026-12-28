@@ -1,5 +1,6 @@
 // Decodes the .pack files written by tools/pack/pack_assets.py off the main thread: gunzip, then undo the zigzag
 // deltas across byte planes. Points come back interleaved (pos u16 xyz, col u8 rgb) as the stop's shader wants them.
+import { fetchOk } from "../engine/fetchOk.js";
 const unzz = (z) => (z >>> 1) ^ -(z & 1);
 
 async function gunzip(buf) {
@@ -29,8 +30,7 @@ function dem(u, w, h) {
 
 self.onmessage = async ({ data: { id, url, kind, n, w, h } }) => {
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const res = await fetchOk(url);
     const u = await gunzip(await res.arrayBuffer());
     if (kind === "points") {
       if (u.length !== 13 * n) throw new Error(`${url}: ${u.length} bytes, expected ${13 * n}`);

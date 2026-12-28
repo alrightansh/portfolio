@@ -4,15 +4,15 @@
 // (Sentinel-1) and landslide susceptibility in Kullu, Mandi and Chamba (random forest on a Sentinel-2
 // scar inventory). Data in public/himachal/, built by himachal-remote-sensing/pipeline/export_web.py,
 // whose docstring describes every file; positions in hp-meta are u, v in 0..10000, v = 0 at the north.
+import { fetchOk } from "../engine/fetchOk.js";
 import * as THREE from "three";
 import { P } from "./config.js";
-import { LIGHT } from "./light.js";
 import { fitBox, ramp, win, geometry, loadJson, loadImage, loadDem, gridGeometry, buildWalls, wallVert, wallFrag, depthClearer,
   makeScreenOf, makeViews, makeRig, RELIGHT, WINDOW, MAP_UV, sunDir, sunAt } from "./stop-kit.js";
 
 const BASE = "/himachal/";
 const V = "v2";
-const SMALL = LIGHT || matchMedia("(max-width: 768px)").matches;
+const SMALL = matchMedia("(max-width: 768px)").matches;
 const MAP_H = 1.9;          // north-south size in world units before fitting to the screen
 const EXAG = 2.6;           // relief drawn this many times taller than true scale in the state view
 const DEPTH = 0.03;         // the block's sides reach this far below sea level
@@ -267,8 +267,7 @@ varying float vL, vTop, vA;
 void main() { gl_FragColor = vec4(mix(vec3(0.85, 0.32, 0.20), vec3(1.0, 0.72, 0.42), vTop) * vL, uK * vA); }`;
 
 async function loadLoss(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const res = await fetchOk(url);
   return new Uint16Array(await res.arrayBuffer());
 }
 
@@ -320,7 +319,7 @@ export async function createHimachal(scene, dpr, stationZ) {
   const sm = SMALL ? "-sm" : ""; // phones: the data layers at half size
   const png = (n) => loadImage(loader, `${BASE}hp-${n}${sm}-${V}.webp`); // lossless
   const [dem, loss, albedo, normal, forest, snow1, snow2, snow3, snow4, trend, flood, floodMask, slide] = await Promise.all([
-    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, LIGHT ? 4 : 2), // every 2nd sample: 260k vertices (light mode every 4th); the normal map carries the detail
+    loadDem(`${BASE}hp-dem-${V}.pack`, meta.dem.w, meta.dem.h, meta.dem.max, 2), // every 2nd sample: 260k vertices; the normal map carries the detail
     loadLoss(`${BASE}hp-loss-${V}.bin`),
     loadImage(loader, `${BASE}hp-albedo${k2}-${V}.jpg`), loadImage(loader, `${BASE}hp-normal${k2}-${V}.webp`),
     png("forest"), png("snow1"), png("snow2"), png("snow3"), png("snow4"), png("trend"),

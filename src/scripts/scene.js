@@ -4,7 +4,6 @@ import { P, rgb } from "./config.js";
 import * as T from "./glsl-terrain.js";
 import * as F from "./glsl-fx.js";
 import { createTunnel } from "./tunnel.js";
-import { LIGHT } from "./light.js";
 
 const v3 = (hex) => new THREE.Vector3(...rgb(hex));
 const lightDir = (angle, elev) => {
@@ -21,13 +20,9 @@ const CALM_PARTICLES = 0.6, CALM_DUST = 0.75;
 // hides. The render scale on top adapts at run time, dipping at most to 85% (setScale, driven from main.js).
 const LOW = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4
   || Math.min(screen.width, screen.height) < 700;
-// Light mode (light.js: no graphics card, everything is drawn on the processor) trades sharpness for motion: half
-// resolution, a coarser mesh, no multisampling, a short volume march, and no surface grain or cursor oil trail.
-export const QUALITY = LIGHT
-  ? { tier: "light", dprCap: 0.5, dprMin: 0.3, samples: 0, volumeSteps: 6, segments: 150, dust: 800 }
-  : LOW
-    ? { tier: "low", dprCap: 1.5, dprMin: 1, samples: 2, volumeSteps: 14, segments: 340, dust: P.dustCount }
-    : { tier: "high", dprCap: 1.5, dprMin: 1, samples: 4, volumeSteps: 18, segments: 340, dust: P.dustCount };
+export const QUALITY = LOW
+  ? { tier: "low", dprCap: 1.5, samples: 2, volumeSteps: 14, segments: 340, dust: P.dustCount }
+  : { tier: "high", dprCap: 1.5, samples: 4, volumeSteps: 18, segments: 340, dust: P.dustCount };
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
@@ -111,7 +106,7 @@ export function createWorld(canvas) {
       uSpecularSharpness: { value: P.specularSharpness },
       uOilTex: { value: oilA.texture }, uOilWorldMin: { value: new THREE.Vector2() }, uOilWorldMax: { value: new THREE.Vector2() },
       uOilTexThreshold: { value: P.oilTexThreshold }, uBumpNoiseScale: { value: P.bumpNoiseScale },
-      uBumpNoiseStrength: { value: LIGHT ? 0 : P.bumpNoiseStrength }, uCausticsColor: { value: v3(P.causticsColor) },
+      uBumpNoiseStrength: { value: P.bumpNoiseStrength }, uCausticsColor: { value: v3(P.causticsColor) },
       uCausticsIntensity: { value: P.causticsIntensity }, uCausticsScale: causticMat.uniforms.uCausticsScale,
       uCausticsSpeed: causticMat.uniforms.uCausticsSpeed, uCausticsContrast: causticMat.uniforms.uCausticsContrast,
       uCausticsDistort: { value: P.causticsDistort }, uCausticsTex: { value: causticRT.texture },
@@ -122,7 +117,7 @@ export function createWorld(canvas) {
       uRippleColor: { value: v3(P.rippleColor) }, uRippleIntensity: { value: P.rippleIntensity },
       uRippleSpeed: { value: P.rippleSpeed }, uRippleSoftness: { value: P.rippleSoftness },
       uRippleLife: { value: P.rippleLife }, uRippleNoiseScale: { value: P.rippleNoiseScale },
-      uRippleNoiseStrength: { value: P.rippleNoiseStrength }, uOilIntensity: { value: LIGHT ? 0 : P.oilIntensity },
+      uRippleNoiseStrength: { value: P.rippleNoiseStrength }, uOilIntensity: { value: P.oilIntensity },
       uOilRingStrength: { value: P.oilRingStrength }, uOilRingWidth: { value: P.oilRingWidth },
       uOilRingBlur: { value: P.oilRingBlur }, uOilNoiseScale: { value: P.oilNoiseScale },
       uOilSpeed: { value: P.oilSpeed }, uOilColorA: { value: v3(P.oilColorA) }, uOilColorB: { value: v3(P.oilColorB) } },
@@ -340,12 +335,10 @@ export function createWorld(canvas) {
       oilMat.uniforms.uSplatPos.value.set(splat.x, splat.z);
       oilMat.uniforms.uSplatPosPrev.value.set(splat.px, splat.pz);
       oilMat.uniforms.uPrevTex.value = oilA.texture;
-      if (!LIGHT) { // light mode shows no oil trail
-        quad.material = oilMat;
-        renderer.setRenderTarget(oilB);
-        renderer.render(quadScene, quadCam);
-        [oilA, oilB] = [oilB, oilA];
-      }
+      quad.material = oilMat;
+      renderer.setRenderTarget(oilB);
+      renderer.render(quadScene, quadCam);
+      [oilA, oilB] = [oilB, oilA];
       surfaceMat.uniforms.uOilTex.value = oilA.texture;
       surfaceMat.uniforms.uOilWorldMin.value.copy(oilMat.uniforms.uWorldMin.value);
       surfaceMat.uniforms.uOilWorldMax.value.copy(oilMat.uniforms.uWorldMax.value);
@@ -370,7 +363,7 @@ export function createWorld(canvas) {
 
     // Render scale, 0..1 of the tier's pixel ratio. Every point-size uniform follows, so points keep their size.
     setScale(s) {
-      const next = Math.max(QUALITY.dprMin, dpr * s);
+      const next = Math.max(1, dpr * s);
       if (Math.abs(next - dprNow) < 0.01) return;
       dprNow = next;
       renderer.setPixelRatio(dprNow);

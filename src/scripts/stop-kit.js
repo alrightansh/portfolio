@@ -1,6 +1,7 @@
 // Shared pieces of the pinned map stops (research.js, energy.js, himachal.js): easing, screen mapping,
 // loading, the block's walls, fitting the map into the free screen area, keyframed camera moves,
 // relighting by a moving sun, and the depth clear that keeps the flight terrain out.
+import { fetchOk } from "../engine/fetchOk.js";
 import { unpackDem } from "./unpack.js";
 import * as THREE from "three";
 import { P } from "./config.js";
@@ -31,8 +32,7 @@ export function geometry(attrs) {
 }
 
 export async function loadJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const res = await fetchOk(url);
   return res.json();
 }
 
@@ -41,8 +41,7 @@ export async function loadJson(url) {
 export async function loadImage(loader, url) {
   let t;
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const res = await fetchOk(url);
     const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: "none" });
     t = new THREE.Texture(bmp);
     t.needsUpdate = true;
@@ -62,8 +61,7 @@ export async function loadDem(url, w, h, max, step = 1) {
   let raw;
   if (url.endsWith(".pack")) raw = await unpackDem(url, w, h); // decoded in a worker
   else {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const res = await fetchOk(url);
     raw = new Uint16Array(await res.arrayBuffer());
   }
   if (raw.length !== w * h) throw new Error(`${url}: ${raw.length} samples, expected ${w * h}`);

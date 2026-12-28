@@ -2,6 +2,7 @@
 // drainage network, and runs the runoff physics for water and soil particles.
 
 // Bounding box from the dissertation graticule; used for cell sizes in metres.
+import { fetchOk } from "../engine/fetchOk.js";
 const LAT0 = 31.89087, LAT1 = 32.25436, LON_SPAN = 0.29355;
 const M_PER_DEG = 111320;
 const OFFS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -20,8 +21,7 @@ const SETTLED_FADE = 5;               // real seconds a settled soil particle st
 export const SIM_SECONDS_PER_SECOND = 1800; // one real second = 30 minutes of storm
 
 export async function loadWatershed(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const res = await fetchOk(url);
   const buf = await res.arrayBuffer();
   const [Wd, Hd, Wl, Hl] = new Uint16Array(buf, 0, 4);
   const n = Wd * Hd, nl = Wl * Hl;

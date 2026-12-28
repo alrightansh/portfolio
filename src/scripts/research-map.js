@@ -2,6 +2,7 @@
 // At world scale it reads as a globe; at the watershed it is the terrain's own plane, so one
 // continuous zoom runs from the whole planet down to the valley. context.json (Earth radii),
 // world-land.png, hp-relief.jpg and kangra-relief.jpg are built by tools/research/build_maps.py.
+import { fetchOk } from "../engine/fetchOk.js";
 import * as THREE from "three";
 import { loadImage } from "./stop-kit.js";
 
@@ -134,8 +135,7 @@ function outline(rings, width) {
 }
 
 export async function loadContext(base) {
-  const res = await fetch(`${base}context.json`);
-  if (!res.ok) throw new Error(`${base}context.json: HTTP ${res.status}`);
+  const res = await fetchOk(`${base}context.json`);
   const loader = new THREE.TextureLoader();
   // decoded off the main thread (stop-kit loadImage); row 0 is north, as in the data
   const [ctx, land, hp, kangra] = await Promise.all([res.json(), loadImage(loader, `${base}world-land.webp`),
