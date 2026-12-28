@@ -375,7 +375,7 @@ function frame(now) {
 
   const waiting = stopLoading() && STOP_DEFS.some((d) => (!stopState[d.key] || stopState[d.key] === "loading") && !lost.has(STATIONS.findIndex((s) => s[d.key])) && Math.abs(camZ - d.z) < 5);
   if (waiting !== mapWait) { mapWait = waiting; $("mapWait").classList.toggle("on", waiting); }
-  const hint = waiting ? "Loading the map" : camZ > 2.5 ? START_HINT : camZ > stationZ[stationZ.length - 5] - 3 ? "Keep going" : "Almost there";
+  const hint = waiting ? "Loading the map" : camZ > 2.5 ? START_HINT : camZ > stationZ[stationZ.length - 2] - 3 ? "Keep going" : "Almost there";
   if (introDone && hint !== hintState) { hintState = hint; leftHint(hint); }
   updateOutro(camZ, now, dt);
 

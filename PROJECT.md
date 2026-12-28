@@ -4,9 +4,9 @@ Working notes for anyone (human or agent) changing this site. Read this first.
 
 ## What the site is
 
-- `/`: **the flight**. A scroll-driven three.js flight over a particle terrain with four real-data map stops
-  (Utilities in 3D over Wierden, Neugal watershed, North India sun and wind, Himachal from orbit), each linking to
-  its section of `/work/research/`. This is the site's identity; change it with care.
+- `/`: **the flight**. A scroll-driven three.js flight over a particle terrain that opens with the bio and skills, then
+  experience and projects, then nine real-data map stops in a row, each linking to its section of the work pages. The
+  order is the order of `STATIONS` in `src/scripts/content.js`. This is the site's identity; change it with care.
 - `/work/` and its case studies: **reading pages** for recruiters and engineers. Normal document scroll, same type,
   colour and motion as the flight. Added in the Enterprise GIS upgrade (see below).
 
