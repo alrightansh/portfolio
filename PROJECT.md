@@ -18,6 +18,7 @@ Working notes for anyone (human or agent) changing this site. Read this first.
 | `/work/utilities-in-3d/` | Case study: AHN6 LiDAR over a block of Wierden, wires fitted as parabolas, tree clearance, sewers and where the water goes; charts from `src/data/lidar-figures.js` |
 | `/work/ai/` | AI meets GIS: MCP server architecture with status labels |
 | `/work/research/` | The four research projects in flight order, each linked to its stop in the flight; Utilities in 3D links on to its case study. The old `/work/earth-observation/` redirects here (301 in `public/_redirects` and `nginx.conf`) |
+| `/work/maps/` | Five map sets (India and Kerala land cover, urban growth, a groundwater plume, glacial lakes): text in `src/data/maps.js`, images `public/work/map-*` from `tools/work/build_maps.py`. The glacial lakes notice and the source credits must stay |
 
 Deep links into the flight: `/#utility-networks`, `/#utilities-in-3d`, `/#toolkit`, `/#remote-sensing`, `/#neugal`, `/#sun-and-wind`,
 `/#himachal`, `/#himachal-from-orbit`, `/#gispost`, `/#paper-peaks`, `/#makemedizzy` (ids live in `src/scripts/content.js`).

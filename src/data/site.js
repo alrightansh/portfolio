@@ -31,6 +31,7 @@ export const NAV = [
   { href: "/work/utilities-in-3d/", label: "Utilities in 3D", note: "Power lines and sewers from LiDAR" },
   { href: "/work/ai/", label: "AI meets GIS", note: "MCP for ArcGIS" },
   { href: "/work/research/", label: "Research", note: "Utilities, soil, energy and hazards" },
+  { href: "/work/maps/", label: "Maps", note: "Land cover, growth, groundwater, lakes" },
 ];
 
 // Status vocabulary for work that is not finished. Order = maturity.

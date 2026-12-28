@@ -1,0 +1,46 @@
+---
+import Page from "../../layouts/Page.astro";
+import Hero from "../../components/Hero.astro";
+import MapCase from "../../components/MapCase.astro";
+import { MAPS } from "../../data/maps.js";
+import { PERSON } from "../../data/site.js";
+
+const title = "Maps · Anshuman Choudhary";
+const description = "High-resolution maps by Anshuman Choudhary from open data: land cover of India and Kerala, urban growth hotspots in India, a groundwater plume in New York and glacial lakes in Lahaul and Spiti.";
+const jsonLd = {
+  "@context": "https://schema.org", "@type": "CollectionPage", name: "Maps", description,
+  author: { "@type": "Person", name: PERSON.name, url: "https://alrightansh.com/" },
+  hasPart: MAPS.map((m) => ({ "@type": "CreativeWork", name: `${m.title}: ${m.sub}`, url: `https://alrightansh.com/work/maps/#${m.id}` })),
+};
+const pad = (v: number) => String(v).padStart(2, "0");
+---
+<Page title={title} description={description} path="/work/maps/" crumb={{ href: "/work/", label: "Work" }} jsonLd={jsonLd}>
+  <Hero a="Maps in" b="full detail" seed={11} pre="Cartography"
+    lead="Land cover, urban growth, groundwater and glacial lakes, mapped from open data. Open any map to see it larger." />
+
+  <section class="section" aria-label="Contents">
+    <div class="wrap">
+      <ol class="rows" data-items>
+        {MAPS.map((m, i) => (
+          <li>
+            <a class="row" href={`#${m.id}`}>
+              <span class="row-idx">{pad(i + 1)}</span>
+              <span class="row-title">{m.title}</span>
+              <p class="row-text">{m.sub}</p>
+              <span class="row-end"><span class="bar-hint" aria-hidden="true"></span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {MAPS.map((m, i) => <MapCase m={m} n={i + 1} of={MAPS.length} />)}
+
+  <nav class="next wrap" aria-label="More research">
+    <a href="/work/research/">
+      <span class="idx" data-split data-stagger="14">Next</span>
+      <span class="next-title" data-split>Research <span class="arr">→</span></span>
+    </a>
+  </nav>
+</Page>

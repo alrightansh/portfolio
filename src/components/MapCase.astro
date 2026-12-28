@@ -1,0 +1,48 @@
+---
+// One map set on the maps page: heading, main map, key figures, facts and the supporting maps.
+// Every map opens larger: the 3200 px copy, and the full-size master where that is published.
+import Figure from "./Figure.astro";
+import Status from "./Status.astro";
+const { m, n, of } = Astro.props;
+const pad = (v: number) => String(v).padStart(2, "0");
+const wide = (i) => i.w > 3 * i.h; // a strip needs both columns to be readable
+const px = (v: number) => v.toLocaleString("en-US");
+const links = (i) => [
+  { href: `${i.src}-3200.webp`, text: "Open larger" },
+  ...(i.full ? [{ href: `${i.src}-full.webp`, text: `Full size, ${px(i.w)} × ${px(i.h)} px` }] : []),
+];
+---
+<section class="case" id={m.id} data-chapter={m.title} aria-labelledby={`${m.id}-title`}>
+  <div class="wrap">
+    <header class="case-head">
+      <div>
+        <p class="idx" data-split data-stagger="14">{pad(n)} / {pad(of)}</p>
+        <h2 class="h2" id={`${m.id}-title`} data-split data-delay="60">{m.title}</h2>
+        <p class="sub" data-split data-stagger="12" data-delay="220">{m.sub}</p>
+      </div>
+      <div class="case-tags" data-block data-delay="300"><Status label={m.kind} /></div>
+    </header>
+    {m.notice && <p class="map-notice" role="note">{m.notice}</p>}
+    <div class="case-body">
+      <div>
+        <Figure src={m.img.src} w={m.img.w} h={m.img.h} widths={[800, 1600, 3200]} alt={m.img.alt} caption={m.img.caption}
+          sizes="(max-width: 1100px) 100vw, 55vw" />
+        <div class="case-links">{links(m.img).map((l) => <a class="link" href={l.href} target="_blank" rel="noopener" aria-label={`${l.text}: ${m.img.caption}`}>{l.text} <span class="arr ne" aria-hidden="true">↗</span></a>)}</div>
+        <div class="stats" data-items="fade">
+          {m.stats.map((s) => <div><div class="stat-num">{s.num}</div><div class="stat-unit">{s.unit}</div></div>)}
+        </div>
+      </div>
+      <dl class="facts" data-items="fade">
+        {m.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </div>
+    <div class="map-more">
+      {m.more.map((i) => (
+        <div class={wide(i) ? "map-wide" : undefined}>
+          <Figure src={i.src} w={i.w} h={i.h} widths={[800, 1600, 3200]} alt={i.alt} caption={i.caption} sizes={`(max-width: 1100px) 100vw, ${wide(i) ? 90 : 45}vw`} />
+          <div class="case-links">{links(i).map((l) => <a class="link" href={l.href} target="_blank" rel="noopener" aria-label={`${l.text}: ${i.caption}`}>{l.text} <span class="arr ne" aria-hidden="true">↗</span></a>)}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

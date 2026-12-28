@@ -405,6 +405,11 @@ a.row:hover .bar-hint { opacity: 1; width: 42px; background: var(--accent); }
   text-shadow: 0 0 30px rgba(143, 211, 255, 0.3); }
 .stat-unit { margin-top: 10px; font-size: 12px; line-height: 1.45; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
 
+/* the maps page: supporting maps two across, and the screening notice */
+.map-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px clamp(24px, 3vw, 56px); margin-top: 80px; align-items: start; }
+.map-wide { grid-column: 1 / -1; }
+.map-notice { margin: 32px 0 0; padding: 14px 18px; border: 1px solid #ffc95c; border-radius: 10px; color: #ffc95c; font-size: 15px; line-height: 1.5; }
+
 /* image beside its text (related work, also built) */
 .feature { align-items: center; }
 .feature .h3 { margin-bottom: 4px; }
@@ -501,7 +506,7 @@ a.row:hover .bar-hint { opacity: 1; width: 42px; background: var(--accent); }
   .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gloss { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .case-body { grid-template-columns: minmax(0, 1fr); }
+  .case-body, .map-more { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* long pipelines read as a vertical list below desktop widths, with every description shown */

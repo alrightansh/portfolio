@@ -1,0 +1,137 @@
+// The maps page (/work/maps/), in page order. Every number comes from the facts.json, numbers.json and CSV files that
+// the india-maps workspace writes next to each map. Images: tools/work/build_maps.py. `full` = published full-size image.
+const img = (name, w, h, alt, caption, full = false) => ({ src: `/work/map-${name}-v1`, w, h, alt, caption, full });
+
+export const MAPS = [
+  {
+    id: "india-land-cover", kind: "Independent project", title: "Land cover of India", sub: "33 fine classes at 30 m, and 11 classes at 10 m",
+    img: img("india-fine", 16200, 15380, "Land cover map of India in 2022 in 33 classes: irrigated cropland across the northern plains, rainfed cropland over the Deccan, forests in the Western Ghats, central India, the Himalaya and the north-east.",
+      "33 fine classes in 2022. Counted from 30 m pixels, drawn as the majority class in each 250 m cell.", true),
+    stats: [
+      { num: "33", unit: "land cover classes found in India, 2022" },
+      { num: "41.8", unit: "billion 10 m pixels counted for the 2021 map" },
+      { num: "55 / 45", unit: "% of India mapped as cropland, by dataset" },
+    ],
+    facts: [
+      ["Problem", "What covers India, in as much class detail as open data allows, and how far do two such datasets agree?"],
+      ["Scope", "All 36 states and union territories, 3.27 million km², in the Indian point-of-view outline of Natural Earth."],
+      ["Data", "GLC_FCS30D for 2022 at 30 m, and ESA WorldCover for 2021 at 10 m."],
+      ["Method", "Every native pixel counted by state and class with its true ellipsoid area. The maps take the majority class of each 250 m cell in an equal-area projection. Classes were never smoothed."],
+      ["Results", "Rainfed cropland is the largest fine class: 1,023,781 km², 31.3% of India. The datasets are close on forest (27.2% and 26.5%) and built-up land (2.5% and 2.1%), and far apart on cropland (55.1% and 44.9%), grassland (5.0% and 11.2%) and bare land (0.9% and 7.3%)."],
+      ["Limits", "Accuracy was not measured for India. Published figures: GLC_FCS30D 80.88% worldwide for 10 major classes and 73.24% for 17; WorldCover 76.7% worldwide and 82.1% for Asia. Fine classes can be wrong locally: 26,282 km² of needle-leaved forest in five western and southern states is implausible. The two maps also differ in year, resolution and class definitions."],
+      ["Tools", "Python · rasterio · NumPy · pyproj · GeoPandas · Pillow"],
+      ["Sources", "GLC_FCS30D v2, Liu, Zhang and Li, doi 10.5281/zenodo.15063683, CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, doi 10.5281/zenodo.7254221, CC BY 4.0. Both adapted. Boundaries: Natural Earth, public domain."],
+    ],
+    more: [
+      img("india-worldcover", 16200, 15422, "Land cover map of India in 2021 in 11 classes, with five squares marking the close-up areas.",
+        "The second dataset: 11 classes in 2021, counted from 10 m pixels and drawn at 250 m.", true),
+      img("india-classes", 8000, 10295, "Bar chart of the area of each of the 33 land cover classes, grouped into cropland, forest, shrubland, grassland, wetland, built-up, bare, water and snow.",
+        "The area of every fine class in 2022."),
+      img("india-closeups", 16200, 4602, "Five close-ups of land cover: the Sundarbans, Harike in Punjab, the Great Rann of Kutch, Delhi and the Gangotri glacier.",
+        "Five close-ups from the 2021 map, one image pixel for each 10 m ground pixel.", true),
+    ],
+  },
+  {
+    id: "kerala", kind: "Independent project", title: "Kerala", sub: "Land cover and the lie of the land, coast to crest",
+    img: img("kerala-landcover", 9000, 12000, "Land cover map of Kerala in 2021: tree cover over most of the state, cropland around Thrissur, Palakkad and Kuttanad, built-up land around Kochi, with four 10 m close-ups.",
+      "Land cover in 2021. The close-ups show every 10 m pixel; the main map is drawn at 50 m.", true),
+    stats: [
+      { num: "85.8%", unit: "mapped as tree cover, plantations included" },
+      { num: "1,054", unit: "km² mapped as built-up in 2021" },
+      { num: "93", unit: "km from the coast at Kochi to Anamudi, 2,695 m" },
+    ],
+    facts: [
+      ["Problem", "Kerala climbs from sea level to peaks above 2,600 m over a short distance. What covers the ground, and what terrain lies under it?"],
+      ["Scope", "The whole state and its 14 districts. The mapped area is 38,867 km², against the official 38,863 km²."],
+      ["Data", "ESA WorldCover 2021 at 10 m, the Copernicus GLO-30 surface model and OpenStreetMap."],
+      ["Method", "All 462 million 10 m cells counted on their native grid with true ellipsoid areas, then split by district and by elevation band. Classes were never smoothed."],
+      ["Results", "Tree cover 85.8%, grassland 4.8%, cropland 3.4%, built-up 2.7%, water 2.5%. By height: lowland 7.7%, midland 38.4%, highland 53.8%."],
+      ["Limits", "Tree cover is not natural forest: coconut, rubber and other plantations fall in the same class, and the state records 10,815 km² as forest land. The surface model includes treetops and roofs, so the lowland share is probably too small. No ground check was made."],
+      ["Tools", "Python · rasterio · GeoPandas · NumPy · Matplotlib"],
+      ["Sources", "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. © OpenStreetMap contributors, ODbL. River lengths: Government of Kerala."],
+    ],
+    more: [
+      img("kerala-geography", 9000, 12000, "Relief map of Kerala with rivers, backwaters, districts, towns, peaks and protected areas, and an elevation section from Kochi to Anamudi.",
+        "Local geography: relief, 28 rivers, backwaters, districts, towns, peaks and protected areas.", true),
+      img("kerala-profile", 8000, 4200, "Elevation profile from the coast at Kochi through Anamudi to the state border, with the land cover under the line.",
+        "From the coast to the crest: 119 km in a straight line from Kochi through Anamudi to the state border."),
+    ],
+  },
+  {
+    id: "urban-growth", kind: "Independent project", title: "Urban growth hotspots", sub: "Where India's built-up land grew, 2000 to 2022",
+    img: img("hotspots-india", 11400, 12800, "Map of India showing statistically significant clusters of built-up growth, the largest around Coimbatore, Delhi, Bengaluru and Pune.",
+      "Clusters of high growth after a false discovery rate correction, on 5 km cells computed from 30 m pixels.", true),
+    stats: [
+      { num: "+61%", unit: "mapped built-up land, 50,908 to 81,940 km²" },
+      { num: "43%", unit: "of the growth lies in hotspots on 11% of the land" },
+      { num: "126", unit: "clusters at 99% confidence" },
+    ],
+    facts: [
+      ["Problem", "New built-up land shows up almost everywhere. Where does high growth cluster, beyond what chance would give?"],
+      ["Scope", "All states and union territories, yearly from 2000 to 2022: 132,138 cells tested."],
+      ["Data", "GLC_FCS30D yearly land cover at 30 m, impervious surfaces class."],
+      ["Method", "Change in built-up share per 5 km cell, tested with Getis-Ord Gi* over a 25 km band. P values come from the exact distribution of a sum of random cells, because change is very skewed, with a Benjamini-Hochberg correction."],
+      ["Results", "The largest clusters are the belt from Coimbatore to Salem (+1,117 km²), Delhi and its neighbours (+1,068 km²) and Bengaluru (+655 km²). Uttar Pradesh added the most of any state: 3,877 km²."],
+      ["Limits", "35% of the growth falls in 2001 to 2003 and the total slips after 2020, which may partly be the product rather than construction. Locations are robust, but extents and ranks shift with cell size, distance band and how clusters are split. Accuracy for India was not tested, and some land classes on the coast north of Chennai look blocky in the source."],
+      ["Tools", "Python · rasterio · NumPy · SciPy · GeoPandas"],
+      ["Sources", "GLC_FCS30D v2, Liangyun Liu, Xiao Zhang and Zhehua Li, doi 10.5281/zenodo.15063683, CC BY 4.0. Boundaries (Indian point of view) and cities: Natural Earth."],
+    ],
+    more: [
+      img("hotspots-closeups", 8400, 7310, "Six city maps coloured by when land became built-up: Bengaluru, Hyderabad, Delhi, Coimbatore, Pune and Chennai.",
+        "When the land became built-up: the six strongest hotspots, one image pixel for each 30 m ground pixel.", true),
+      img("hotspots-growth", 8000, 5000, "Line chart of India's built-up area from 50,908 km² in 2000 to 81,940 km² in 2022, and bar charts of the states that added most and grew fastest.",
+        "Built-up area by year, and the states that added most and grew fastest."),
+    ],
+  },
+  {
+    id: "groundwater-plume", kind: "Independent project", title: "Groundwater plume", sub: "A 4-mile solvent plume under Nassau County, New York",
+    img: img("plume-plan", 6800, 8000, "Plan map of the trichloroethylene plume under Bethpage, New York, coloured by concentration, with water table contours, flow arrows and wells.",
+      "Trichloroethylene (TCE), highest value at any depth. Concentrations between samples are interpolated.", true),
+    stats: [
+      { num: "5.6", unit: "sq mi above the 5 µg/L drinking water limit" },
+      { num: "4.0", unit: "miles long" },
+      { num: "402", unit: "ft median depth below land surface" },
+    ],
+    facts: [
+      ["Problem", "A large solvent plume lies hundreds of feet below a densely populated area that depends on one aquifer system. A flat outline hides where in the ground it is."],
+      ["Scope", "TCE at the Navy-Northrop Grumman sites, Bethpage. Other solvents are documented there but are not in this grid."],
+      ["Data", "USGS data release P92KSK8H: a MODFLOW 6 model of 26 layers with 125 ft cells, 2019 heads, wells, and a TCE grid prepared by HDR Inc. for New York State."],
+      ["Method", "The TCE grid mapped cell by cell, without smoothing. Water table and flow direction from modelled heads averaged over 2019."],
+      ["Results", "1.7 sq mi exceed 100 µg/L and 0.38 sq mi exceed 1,000 µg/L. The strongest contamination lies deeper to the south, almost all of it in the Magothy aquifer."],
+      ["Limits", "The peak of 55,652 µg/L is an interpolation result, above the highest sample in the 2019 study (11,200 µg/L). December 2022 is the date in the archive's folder name; sampling dates are not given, and the unit is stated only for the earlier grid. New York State reported in January 2026 that recent sampling along the Southern State Parkway found nothing above drinking water standards, and that supplied water is treated before delivery."],
+      ["Tools", "Python · flopy · MODFLOW 6 archive · NumPy · GeoPandas"],
+      ["Sources", "Corson-Dosch and Fienen (2023), USGS, doi 10.5066/P92KSK8H; Fienen and others (2024), USGS SIR 2024-5086. Site outlines: NYSDEC Division of Environmental Remediation. Streets: U.S. Census Bureau TIGER/Line 2024."],
+    ],
+    more: [
+      img("plume-oblique", 8000, 5000, "Three-dimensional view of the plume body beneath the streets of Bethpage, from the east.", "The plume body under the streets, seen from the east. Vertical exaggeration 5 times."),
+      img("plume-section", 8000, 6400, "Two north to south cross-sections of the plume through the aquifers, with wells.", "Two sections along the plume's western and eastern axes. Vertical exaggeration 6 times."),
+      img("plume-depth", 8000, 8800, "Six maps of the plume at increasing depth, from shallower than 200 ft to deeper than 600 ft.", "The plume in six depth ranges."),
+    ],
+  },
+  {
+    id: "glacial-lakes", kind: "Research screening", title: "Glacial lakes", sub: "Outburst flood screening in Lahaul and Spiti",
+    notice: "Research screening product. Lake outlines and dam types not yet verified by an expert. Not for evacuation or emergency decisions.",
+    img: img("glof-lakes", 9600, 8346, "Map of 120 glacial lakes in and around Lahaul and Spiti, sized by area and coloured by screening susceptibility class, over shaded relief with glaciers, rivers and roads.",
+      "The 120 lakes of 1 ha or more. The index ranks lakes against each other; it does not say whether or when one would burst.", true),
+    stats: [
+      { num: "120", unit: "glacial lakes of 1 ha or more, 6.82 km² in all" },
+      { num: "+72", unit: "ha at Gepang Gath, 1993 to 2026 (95% margin 20)" },
+      { num: "26-64", unit: "minutes for water to reach the Sissu Nala mouth, by scenario" },
+    ],
+    facts: [
+      ["Problem", "Glacial lakes in the western Himalaya are changing, and lake counts differ from year to year. Which lakes deserve a closer look first?"],
+      ["Scope", "Lahaul and Spiti and adjoining catchments: 75 lakes inside the district and 45 outside it, 12 of which do not drain into it, including the two ranked highest."],
+      ["Data", "Sentinel-2, Landsat from 1993, ALOS World 3D, the Randolph Glacier Inventory, OpenStreetMap, Microsoft building footprints and WorldPop."],
+      ["Method", "Lakes from a water index and terrain filters, with every candidate reviewed by eye. Relative susceptibility from six factors, varied in 10,000 runs. Three breach scenarios routed in one dimension along a 30 m surface model."],
+      ["Results", "Gepang Gath grew from 39.6 to 111.5 ha. Of the 24 lakes of 5 ha or more, 3 rank very high and 8 high on the relative index."],
+      ["Limits", "Images were read by one person without a field check, and dam type is uncertain for 70 of 120 lakes. The flood path is first-pass routing of clear water: debris, erosion and blocked bridges are ignored, and depth on the fan at Sissu is unreliable. The district limit is approximate, not an official Survey of India boundary."],
+      ["Tools", "Python · GeoPandas · rasterio · NumPy · pandas"],
+      ["Sources", "Contains modified Copernicus Sentinel data 2026. Landsat courtesy of the U.S. Geological Survey. AW3D30 (JAXA). RGI 7.0 Consortium (2023), doi 10.5067/f6jmovy5navz, CC BY 4.0. © OpenStreetMap contributors, ODbL. Microsoft building footprints. WorldPop, doi 10.5258/SOTON/WP00839. geoBoundaries (Pathways Data, LGD), ODbL."],
+      ["HydroSHEDS", "This product incorporates data from the HydroSHEDS version 1 database which is © World Wildlife Fund, Inc. (2006-2022) and has been used herein under license. WWF has not evaluated the data as altered and incorporated within these maps, and therefore gives no warranty regarding its accuracy, completeness, currency or suitability for any particular purpose. Portions of the HydroSHEDS v1 database incorporate data which are the intellectual property rights of © USGS (2006-2008), NASA (2000-2005), ESRI (1992-1998), CIAT (2004-2006), UNEP-WCMC (1993), WWF (2004), Commonwealth of Australia (2007), and Her Royal Majesty and the British Crown and are used under license. The HydroSHEDS v1 database and more information are available at https://www.hydrosheds.org."],
+    ],
+    more: [
+      img("glof-growth", 9600, 6840, "Dated outlines of Gepang Gath lake from 1993 to 2026 over a Sentinel-2 image, with a chart of its area.", "Gepang Gath's outline on five dates from 1993 to 2026, over a Sentinel-2 image."),
+      img("glof-path", 9600, 7770, "Screened flood path from Gepang Gath lake down the Sissu Nala to the Chandra valley, with arrival times for three scenarios.", "Ground a flood could reach in three breach scenarios. It is a screening, not a forecast."),
+    ],
+  },
+];
