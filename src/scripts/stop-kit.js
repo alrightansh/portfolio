@@ -277,9 +277,11 @@ const FEATHER = 0.35;  // and fades out over this share
 // sets the window round the view's focus box (win: the shared uWin and uFeather uniforms) and fits that
 // box, relief included, to the free screen area, easing toward the fit so scrolling never makes it jump.
 // at(u, v): ground height 0..1 of the lift.
-export function makeRig(group, size, at, win) {
+// map: optional inner group that holds the map. It is slid so the view's centre sits at the group's origin, which the
+// deep zooms of the atlas stops need: turned about the map's centre, a far corner would swing behind the camera.
+export function makeRig(group, size, at, win, map = null) {
   const fit = makeFitter(group, size), prev = new THREE.Vector3();
-  let fitted = false;
+  let fitted = false, midH = 0;
   // lowest and highest ground inside a uv box
   const range = (u0, v0, u1, v1) => {
     let lo = 1, hi = 0;
@@ -296,19 +298,25 @@ export function makeRig(group, size, at, win) {
       group.rotation.x = view.tilt;
       group.rotation.z = view.yaw;
       const hw = 0.5 / view.z, [cx, cy] = view.c, zoomed = view.z > 1.02;
-      const [lo, hi] = zoomed ? range(cx - hw, cy - hw, cx + hw, cy + hw) : [0, 1];
-      const m = zoomed ? hw * (1 + MARGIN) : 1;
-      win.uWin.value.set(cx - m, cy - m, cx + m, cy + m);
+      // view.range: heights to fit when the subject is not the ground (the plume lies below it)
+      const [lo, hi] = view.range || (zoomed ? range(cx - hw, cy - hw, cx + hw, cy + hw) : [0, 1]);
+      const [mu, mv] = (view.margin || [MARGIN, MARGIN]).map((k) => (zoomed ? hw * (1 + k) : 1));
+      win.uWin.value.set(cx - mu, cy - mv, cx + mu, cy + mv);
       win.uFeather.value = zoomed ? hw * FEATHER : 0.05;
+      const fx = (cx - 0.5) * size.x, fy = (0.5 - cy) * size.y, k = 1 - Math.exp(-dt * 5);
+      if (map) {
+        midH += ((lo + hi) / 2 - midH) * (fitted ? k : 1);
+        map.position.set(-fx, -fy, -midH * lift);
+      }
+      const focus = map ? { x: 0, y: 0, lo: lo - midH, hi: hi - midH } : { x: fx, y: fy, lo, hi };
       const s0 = group.scale.x;
       prev.copy(group.position);
-      if (!fit(camera, camShift, z, lift, { x: (cx - 0.5) * size.x, y: (0.5 - cy) * size.y, w: size.x / view.z, h: size.y / view.z, lo, hi })) {
+      if (!fit(camera, camShift, z, lift, { ...focus, w: size.x / view.z, h: size.y / view.z })) {
         group.scale.setScalar(s0); // no fit this frame: hold the last one
         group.position.set(prev.x, prev.y, z);
         return;
       }
       if (fitted) { // ease from the last frame toward the fit; a fresh fit is taken as it is
-        const k = 1 - Math.exp(-dt * 5);
         group.scale.setScalar(s0 + (group.scale.x - s0) * k);
         group.position.x = prev.x + (group.position.x - prev.x) * k;
         group.position.y = prev.y + (group.position.y - prev.y) * k;

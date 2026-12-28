@@ -21,7 +21,7 @@ Working notes for anyone (human or agent) changing this site. Read this first.
 | `/work/maps/` | Five map sets (India and Kerala land cover, urban growth, a groundwater plume, glacial lakes): text in `src/data/maps.js`, images `public/work/map-*` from `tools/work/build_maps.py`. The glacial lakes notice and the source credits must stay |
 
 Deep links into the flight: `/#utility-networks`, `/#utilities-in-3d`, `/#toolkit`, `/#remote-sensing`, `/#neugal`, `/#sun-and-wind`,
-`/#himachal`, `/#himachal-from-orbit`, `/#gispost`, `/#paper-peaks`, `/#makemedizzy` (ids live in `src/scripts/content.js`).
+`/#himachal`, `/#himachal-from-orbit`, `/#groundwater-plume`, `/#india-land-cover`, `/#kerala`, `/#urban-growth`, `/#glacial-lakes`, `/#gispost`, `/#paper-peaks`, `/#makemedizzy` (ids live in `src/scripts/content.js`).
 
 ## Stack
 
@@ -46,7 +46,7 @@ no stop stalls on first view.
 ## Loading, fallback and accessibility (Phase 0 of the simulation upgrade)
 
 - **On-demand stops.** Only the hero loads up front (about 0.9 MB: page, script, fonts). `main.js` (`manageStops`) loads a map
-  stop when the flight is heading within 1.6 stations of it, one at a time, and disposes stops more than 3 stations
+  stop when the flight is heading within 2.6 stations of it, one at a time, and disposes stops more than 2.8 stations
   away (geometry, materials, textures). The hint reads "Loading the map" if you arrive before it is ready.
 - **Plain version (`#fallback` in `index.astro`).** Every stop as real HTML with links, built from `content.js`. Shown when
   WebGL cannot start (`main.js` `noFlight`), when the bundle has not started within 8 s (`public/fallback.js`), when
@@ -101,7 +101,7 @@ ten 2048 px layers, about 250 MB of GPU memory with mipmaps), Neugal 0.4 s, and 
   premultiply, so data layers stay exact); falls back to `TextureLoader`.
 - `world.warm()` uploads one texture per animation frame instead of all at once.
 - Himachal uses the 2k albedo and normal maps and every second elevation sample (260k vertices) on every screen.
-- Stops start loading 2.6 stations ahead (disposed beyond 3.6), so they are ready on arrival.
+- Stops start loading 2.6 stations ahead (disposed beyond 2.8, so no more than five are on the GPU), so they are ready on arrival.
 Result: no long task during the flight (was 2.4 s in total); two remain at page start, behind the loader.
 
 ## GPU only, and stop loading (28 Dec 2026)
@@ -146,6 +146,8 @@ src/data/lidar-figures.js        chart rows, copy and flows for /work/utilities-
 src/styles/base.css              tokens, @font-face, reveal primitives, ticks, page-change bar (both page types)
 src/styles/page.css              reading-page styles
 src/scripts/main.js              flight orchestration (boot, virtual scroll, stops, deep links)
+src/scripts/atlas.js              base of the five map stops (atlas-india, -kerala, -growth, -plume, -lakes): relief, close-up
+                                 patches, exact class pixels, labels. Data: public/atlas/ from tools/atlas/build_atlas.py
 src/scripts/ui.js                DOM motion primitives, shared by the flight and the reading pages
 src/scripts/transition.js        page changes: the accent bar sweeps, the page fades to the background
 src/scripts/page.js              reading-page entry

@@ -10,6 +10,11 @@ import { createResearch, RESEARCH_STAGES, EQ_TERMS, stageOf, subOf } from "./res
 import { createEnergy, ENERGY_STAGES, energyStageOf } from "./energy.js";
 import { createHimachal, HIMACHAL_STAGES, himachalStageOf, himachalSubOf } from "./himachal.js";
 import { createLidar, LIDAR_STAGES, lidarStageOf, lidarSubOf } from "./lidar.js";
+import { createIndia, INDIA_STAGES, indiaStageOf } from "./atlas-india.js";
+import { createKerala, KERALA_STAGES, keralaStageOf } from "./atlas-kerala.js";
+import { createGrowth, GROWTH_STAGES, growthStageOf } from "./atlas-growth.js";
+import { createPlume, PLUME_STAGES, plumeStageOf } from "./atlas-plume.js";
+import { createLakes, LAKES_STAGES, lakesStageOf } from "./atlas-lakes.js";
 import { STATIONS, OUTRO } from "./content.js";
 import { NO_GPU } from "./gpu.js";
 import { createClock } from "../engine/clock.js";
@@ -42,7 +47,15 @@ const audio = createAmbience();
 // ---------------- stations ----------------
 const loader = new THREE.TextureLoader();
 const tex = (url) => loader.load(url);
-const isMapStop = (s) => Boolean(s.lidar || s.research || s.energy || s.himachal); // pinned stops with their own HUD
+const isMapStop = (s) => Boolean(s.lidar || s.research || s.energy || s.himachal || s.atlas); // pinned stops with their own HUD
+// Stops that share the atlas base (atlas.js); key: the flag in content.js, and the HUD section is #at-<key>.
+const ATLAS = [
+  { key: "plume", create: createPlume, stages: PLUME_STAGES, stageOf: plumeStageOf },
+  { key: "india", create: createIndia, stages: INDIA_STAGES, stageOf: indiaStageOf },
+  { key: "kerala", create: createKerala, stages: KERALA_STAGES, stageOf: keralaStageOf },
+  { key: "growth", create: createGrowth, stages: GROWTH_STAGES, stageOf: growthStageOf },
+  { key: "lakes", create: createLakes, stages: LAKES_STAGES, stageOf: lakesStageOf },
+];
 const defs = STATIONS.map((s) => isMapStop(s) ? { kind: "none" } : s.glass
   ? { kind: "glass", texture: s.glass === "dizzy" ? dizzyTexture() : tex(s.glass) }
   : { kind: "glyph", glyph: s.glyph, height: s.glyphHeight });
@@ -118,6 +131,7 @@ const huds = {
   research: makeResearchHud($("research"), RESEARCH_STAGES, EQ_TERMS, stageOf, subOf),
   energy: makeResearchHud($("energy"), ENERGY_STAGES, [], energyStageOf, () => -1),
   himachal: makeResearchHud($("himachal"), HIMACHAL_STAGES, [], himachalStageOf, himachalSubOf),
+  ...Object.fromEntries(ATLAS.map((a) => [a.key, makeResearchHud($(`at-${a.key}`), a.stages, [], a.stageOf, () => -1)])),
 };
 
 // hero
@@ -357,7 +371,7 @@ function frame(now) {
 
   const waiting = stopLoading() && STOP_DEFS.some((d) => d.key === loadingKey && Math.abs(camZ - d.z) < 5);
   if (waiting !== mapWait) { mapWait = waiting; $("mapWait").classList.toggle("on", waiting); }
-  const hint = waiting ? "Loading the map" : camZ > 2.5 ? START_HINT : camZ > stationZ[7] - 3 ? "Keep going" : "Almost there";
+  const hint = waiting ? "Loading the map" : camZ > 2.5 ? START_HINT : camZ > stationZ[stationZ.length - 5] - 3 ? "Keep going" : "Almost there";
   if (introDone && hint !== hintState) { hintState = hint; leftHint(hint); }
   updateOutro(camZ, now, dt);
 
@@ -381,14 +395,15 @@ function dropPin(key) {
   target = Math.min(MAX_SCROLL, scrollFor(to));
 }
 // ---------------- map stops on demand ----------------
-// Only the hero loads up front. A map stop loads when the camera is within about one station of it and is disposed
-// once it is more than two away, so a visit downloads what it reaches and the GPU holds at most two stops at once.
+// Only the hero loads up front. A map stop loads when the flight is within 2.6 stations of it and is disposed once it
+// is more than 2.8 away, so a visit downloads what it reaches and the GPU never holds more than five stops.
 const STOP_DEFS = [
   { key: "lidar", create: createLidar, z: LI_Z }, { key: "research", create: createResearch, z: RS_Z },
   { key: "energy", create: createEnergy, z: EN_Z }, { key: "himachal", create: createHimachal, z: HP_Z },
+  ...ATLAS.map((a) => ({ key: a.key, create: a.create, z: stationZ[STATIONS.findIndex((s) => s[a.key])] })),
 ];
 // Loads start well before arrival so a stop is ready (and its textures uploaded) by the time it is on screen.
-const LOAD_AHEAD = P.statSpacing * 2.6, DISPOSE_BEYOND = P.statSpacing * 3.6; // world units along the flight
+const LOAD_AHEAD = P.statSpacing * 2.6, DISPOSE_BEYOND = P.statSpacing * 2.8; // world units along the flight
 const stopState = {}; // key -> "loading" | { stop, objects }
 let loadingKey = null;
 function disposeObject(o) {

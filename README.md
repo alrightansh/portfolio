@@ -17,6 +17,9 @@ npx astro dev
 - `src/pages/index.astro`: page, HUD markup and styles
 - `src/scripts/`: scene, stations, the four map stops (lidar.js, research.js, energy.js, himachal.js; shared camera
   rig, lighting and helpers in stop-kit.js), UI and audio
+- `src/scripts/atlas*.js`: the five map stops (India, Kerala, urban growth, groundwater plume, glacial lakes) on one
+  shared base. Data in `public/atlas/`; rebuild with `python -I tools/atlas/build_atlas.py <india-maps dir> <stop>`.
+  The glacial lakes notice and the source credits on each stop must stay.
 - `src/scripts/content.js`: all portfolio copy
 - `public/lidar/`: the Utilities in 3D stop (`li-*-v1.*`), a block of Wierden from AHN6 airborne LiDAR (Het
   Waterschapshuis), the municipality's GWSW sewers via PDOK (CC0) and OpenStreetMap power lines (ODbL). Rebuild with

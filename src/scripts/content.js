@@ -14,11 +14,16 @@ export const STATIONS = [
     caption: "Automation end to end: Python, FME and CI/CD pipelines that turn months of migration work into repeatable runs. Electric and gas UPDM models, asset packages and rule bases. Team management and product development, from first prototype to production.",
     href: "/work/#skills", linkText: "See the full toolkit →",
   },
+  // Atlas stops (atlas-*.js), each with its own HUD instead of a label.
+  { id: "groundwater-plume", atlas: true, plume: true, title: "Groundwater plume" },
   {
     id: "remote-sensing", glyph: "AI", title: "Remote sensing", sup: "(ISRO)",
     caption: "Reading the planet from orbit. I build machine learning models on satellite imagery for land use and land cover, change detection and terrain analysis, then turn them into decisions: advanced hazard and risk mapping, urban risk management and master plan formulation. ISRO–IIRS advanced certifications.",
     href: "/work/research/", linkText: "Read the research →",
   },
+  { id: "india-land-cover", atlas: true, india: true, title: "Land cover of India" },
+  { id: "kerala", atlas: true, kerala: true, title: "Kerala" },
+  { id: "urban-growth", atlas: true, growth: true, title: "Urban growth hotspots" },
   // Research stop: rendered by research.js with its own HUD instead of a label.
   { id: "neugal", research: true, title: "Neugal watershed" },
   // Energy stop: rendered by energy.js with its own HUD instead of a label.
@@ -29,6 +34,7 @@ export const STATIONS = [
   },
   // Himachal stop: rendered by himachal.js with its own HUD instead of a label.
   { id: "himachal-from-orbit", himachal: true, title: "Himachal from orbit" },
+  { id: "glacial-lakes", atlas: true, lakes: true, title: "Glacial lakes" },
   {
     id: "dog", glyph: "🐕", glyphHeight: 2.4, pre: "Top companion", title: "My dog",
     caption: "And yes, I love my dog.",

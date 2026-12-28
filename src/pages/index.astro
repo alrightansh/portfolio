@@ -2,6 +2,7 @@
 // The state of alrightansh: a flight over a living contour field into the void.
 import "../styles/base.css";
 import { PERSON, LINKS } from "../data/site.js";
+import { MAPS } from "../data/maps.js";
 import { STATIONS } from "../scripts/content.js";
 
 // The plain version (#fallback): every stop as real HTML, for no WebGL, a stalled start, no JavaScript and readers.
@@ -10,7 +11,22 @@ const MAP_STOPS = {
   "neugal": { text: "Soil erosion risk in a Himalayan watershed with RUSLE, AHP and GIS.", href: "/work/research/#neugal", link: "Read the research" },
   "sun-and-wind": { text: "Solar and wind hotspots across India's Northern grid region.", href: "/work/research/#energy", link: "Read the research" },
   "himachal-from-orbit": { text: "Forests, snow, floods and landslides in Himachal Pradesh, from satellite data.", href: "/work/research/#himachal", link: "Read the research" },
+  ...Object.fromEntries(MAPS.map((m) => [m.id, { text: `${m.sub}.${m.notice ? ` ${m.notice}` : ""}`, href: `/work/maps/#${m.id}`, link: "See the maps" }])),
 };
+// HUD sections of the atlas stops (scripts/atlas-*.js); the lakes stop carries its notice in every view.
+const OSM = '© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors';
+const ATLAS = [
+  { key: "plume", id: "groundwater-plume", title: "Groundwater plume", sub: "A solvent plume under Nassau County, New York, cell by cell",
+    credits: "Plume and model: Corson-Dosch and Fienen (2023), USGS, doi 10.5066/P92KSK8H; TCE grid by HDR Inc. for NYSDEC · Streets: U.S. Census Bureau TIGER/Line 2024" },
+  { key: "india", id: "india-land-cover", title: "Land cover of India", sub: "33 classes at 30 m, then down to the 10 m pixel",
+    credits: "GLC_FCS30D, Liu, Zhang and Li, CC BY 4.0 · © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021), CC BY 4.0; both adapted · Elevation: Terrain Tiles (SRTM, GMTED2010, ETOPO1) · Boundaries: Natural Earth, Indian point of view" },
+  { key: "kerala", id: "kerala", title: "Kerala", sub: "Land cover and the lie of the land, coast to crest",
+    credits: `© ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021), CC BY 4.0 · Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved · ${OSM}` },
+  { key: "growth", id: "urban-growth", title: "Urban growth", sub: "Where India's built-up land grew, 2000 to 2022",
+    credits: "GLC_FCS30D, Liu, Zhang and Li, CC BY 4.0, adapted · Elevation: Terrain Tiles (SRTM, GMTED2010, ETOPO1) · Boundaries and cities: Natural Earth, Indian point of view" },
+  { key: "lakes", id: "glacial-lakes", title: "Glacial lakes", sub: "Outburst flood screening in Lahaul and Spiti", notice: MAPS.find((m) => m.id === "glacial-lakes").notice,
+    credits: `Contains modified Copernicus Sentinel data 2026 · Landsat: USGS · AW3D30 (JAXA) · RGI 7.0, CC BY 4.0 · geoBoundaries, ODbL · HydroSHEDS © WWF · ${OSM} · <a href="/work/maps/#glacial-lakes">Full credits</a>` },
+];
 const plain = STATIONS.map((s) => {
   const m = MAP_STOPS[s.id];
   return { id: s.id, title: s.title, text: m ? m.text : s.caption || s.post || "", href: m ? m.href : s.href, link: m ? m.link : (s.linkText || "").replace(/\s*[→↗]\s*$/, "") };
@@ -115,10 +131,10 @@ const ld = [
     .st-label.on .st-link { opacity: 1; pointer-events: auto; }
 
     /* map stops: lidar (Wierden), research (Neugal), energy (North India) and himachal share the HUD styles */
-    #lidar, #research, #energy, #himachal { position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
-    #lidar.on, #research.on, #energy.on, #himachal.on { opacity: 1; }
+    #lidar, #research, #energy, #himachal, .atlas { position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
+    #lidar.on, #research.on, #energy.on, #himachal.on, .atlas.on { opacity: 1; }
     /* soft dark backing on the text side of the screen (left column, stat corner), clear of the map's area */
-    #lidar::before, #research::before, #energy::before, #himachal::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    #lidar::before, #research::before, #energy::before, #himachal::before, .atlas::before { content: ""; position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(90deg, rgba(7, 9, 15, 0.8) 0%, rgba(7, 9, 15, 0.55) 22%, rgba(7, 9, 15, 0) 42%),
         radial-gradient(ellipse 46% 40% at 100% 100%, rgba(7, 9, 15, 0.7), rgba(7, 9, 15, 0)); }
     .rs-head { position: absolute; left: var(--pad); top: 104px; max-width: 42vw; }
@@ -193,6 +209,29 @@ const ld = [
     .rs-legend .lg-liinflow, .rs-legend .lg-lipress, .rs-legend .lg-lioverflow { width: 18px; height: 2px; border-radius: 1px; }
     .lg-li380 { background: #ffe699; } .lg-li110 { background: #a6e0ff; } .lg-lifoul { background: #fa9e4d; } .lg-licomb { background: #db75e0; }
     .lg-listorm { background: #52c4ff; } .lg-liinflow { background: #ffd959; } .lg-lipress { background: #ff5c47; } .lg-lioverflow { background: #8cffd9; }
+    /* atlas stops: classes in the colours of their maps */
+    .atlas .rs-legend i { border-radius: 2px; }
+    #at-plume .rs-unit, #at-plume .rs-legend { text-transform: none; } /* capitals would turn µg into MG */
+    .lg-g-crop { background: #ffff64; } .lg-g-irr { background: #aaf0f0; } .lg-g-forest { background: #00a000; } .lg-g-grass { background: #ffb432; }
+    .lg-g-wet { background: #00a884; } .lg-g-built { background: #c31400; } .lg-g-water { background: #0046c8; } .lg-g-mangrove { background: #f57ab6; }
+    .lg-wc-mangrove { background: #00cf75; } .lg-wc-water { background: #0064c8; } .lg-wc-crop { background: #f096ff; } .lg-wc-tree { background: #006400; }
+    .lg-wc-built { background: #fa0000; } .lg-wc-shrub { background: #ffbb22; } .lg-wc-wet { background: #0096a0; } .lg-wc-grass { background: #ffff4c; }
+    .lg-ke-low { background: #5cc7f2; } .lg-ke-mid { background: #8cd485; } .lg-ke-high { background: #f2b86b; } .lg-ke-tree { background: #2c7a52; }
+    .lg-ke-grass { background: #b4d95f; } .lg-ke-crop { background: #fbeec2; } .lg-ke-built { background: #f0502e; } .lg-ke-water { background: #1f4fc0; }
+    .lg-ke-wet { background: #7fe0ee; } .atlas .rs-legend .lg-ke-line { width: 18px; height: 3px; background: #9ee0ff; }
+    .lg-gr-old { background: #707d94; } .atlas .rs-legend .lg-gr-bar { width: 5px; height: 14px; background: linear-gradient(#ffde80, #9e3d9e); }
+    .rs-legend .lg-bar-growth { background: linear-gradient(90deg, #8542cc, #f06166, #ffe07a); }
+    .lg-pl-1 { background: #4a3a8c; } .lg-pl-2 { background: #8b3a9b; } .lg-pl-3 { background: #d1457b; } .lg-pl-4 { background: #f98e52; } .lg-pl-5 { background: #fdeb9a; }
+    .atlas .rs-legend .lg-gl-lake { border-radius: 50%; background: #5cc7ff; box-shadow: 0 0 0 1px #fff; } .lg-gl-ice { background: #9eccea; }
+    .lg-gl-5 { background: #ff544d; } .lg-gl-4 { background: #ff9e4d; } .lg-gl-3 { background: #ffdb80; } .lg-gl-2 { background: #8cbfcc; }
+    .atlas .rs-legend :is(.lg-gl-r1, .lg-gl-r2, .lg-gl-r3, .lg-gl-r4, .lg-gl-r5) { width: 14px; height: 2px; }
+    .lg-gl-r1 { background: #ffe080; } .lg-gl-r2 { background: #ffa866; } .lg-gl-r3 { background: #f57380; } .lg-gl-r4 { background: #b880f2; } .lg-gl-r5 { background: #8fdbff; }
+    .lg-gl-low { background: #5cc7ff; } .lg-gl-med { background: #faad52; } .lg-gl-high { background: #cc544d; }
+    .atlas .rs-legend .lg-gl-fan { background: repeating-linear-gradient(45deg, #cc544d 0 2px, transparent 2px 4px); }
+    .rs-notice { margin: 16px 0 0; max-width: 360px; padding: 8px 12px; font-size: 12px; line-height: 1.45; color: #ffc857;
+      background: rgba(29, 26, 16, 0.85); border: 1px solid rgba(255, 200, 87, 0.6); }
+    .rs-place.big.year { font-size: 30px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+    .rs-place.tick { color: var(--accent); } .rs-place.tick::before { display: none; }
     .rs-place { position: absolute; left: 0; top: 0; padding-left: 10px; margin-top: -8px; font-size: 12px;
       letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg); opacity: 0; white-space: nowrap;
       text-shadow: 0 0 10px rgba(7, 9, 15, 0.95), 0 0 3px rgba(7, 9, 15, 0.9); }
@@ -215,14 +254,14 @@ const ld = [
     .rs-scale i { display: block; height: 5px; margin-top: 4px; border: 1px solid var(--fg); border-top: 0; }
     .rs-attr { position: absolute; right: var(--pad); bottom: 84px; max-width: 46vw; text-align: right; font-size: 10px;
       color: var(--dim); pointer-events: none; }
-    #lidar.on .rs-attr, #research.on .rs-attr, #energy.on .rs-attr, #himachal.on .rs-attr { pointer-events: auto; }
+    #lidar.on .rs-attr, #research.on .rs-attr, #energy.on .rs-attr, #himachal.on .rs-attr, .atlas.on .rs-attr { pointer-events: auto; }
     .rs-attr a { color: inherit; }
     /* to the stop's section on the research page; hidden from focus while its stop is off screen */
     .rs-more { display: inline-block; margin-top: 22px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase;
       color: var(--accent); border-bottom: 1px solid currentColor; visibility: hidden; transition: visibility 0s linear 0.6s; }
-    #lidar.on .rs-more, #research.on .rs-more, #energy.on .rs-more, #himachal.on .rs-more { visibility: visible; pointer-events: auto;
+    #lidar.on .rs-more, #research.on .rs-more, #energy.on .rs-more, #himachal.on .rs-more, .atlas.on .rs-more { visibility: visible; pointer-events: auto;
       transition-delay: 0s; }
-    @media (min-width: 769px) { #himachal .rs-stat { bottom: 128px; } } /* its credits wrap to three lines below about 1,100 px */
+    @media (min-width: 769px) { #himachal .rs-stat, .atlas .rs-stat { bottom: 128px; } } /* its credits wrap to three lines below about 1,100 px */
 
     /* outro */
     #outroLabel { position: fixed; z-index: 14; left: 50%; top: 46%; transform: translate(-50%, -50%);
@@ -298,7 +337,7 @@ const ld = [
       #loaderPct { bottom: var(--bottom); }
 
       /* phones: the text sits in bands above and below the map, so the backing does too */
-      #lidar::before, #research::before, #energy::before, #himachal::before { background: linear-gradient(180deg, rgba(7, 9, 15, 0.82) 0%, rgba(7, 9, 15, 0.6) 26%,
+      #lidar::before, #research::before, #energy::before, #himachal::before, .atlas::before { background: linear-gradient(180deg, rgba(7, 9, 15, 0.82) 0%, rgba(7, 9, 15, 0.6) 26%,
         rgba(7, 9, 15, 0) 38%, rgba(7, 9, 15, 0) 64%, rgba(7, 9, 15, 0.6) 76%, rgba(7, 9, 15, 0.86) 100%); }
       .rs-head { top: calc(var(--top) + 52px); max-width: none; right: var(--pad); }
       .rs-pre, .rs-idx, .rs-unit { font-size: 11px; }
@@ -320,6 +359,12 @@ const ld = [
       .rs-attr { left: var(--pad); right: auto; bottom: calc(var(--bottom) + 22px); max-width: none; text-align: left; font-size: 9px; }
       .rs-more { position: absolute; top: 0; right: 0; margin: 0; font-size: 11px; } /* on the "Research work" line */
       #himachal .rs-step { bottom: calc(var(--bottom) + 58px); } /* its credits wrap to three lines */
+      .atlas .rs-attr { right: var(--pad); }
+      .atlas .rs-step { bottom: calc(var(--bottom) + 72px); } /* up to four lines of credits, five for Kerala */
+      #at-kerala .rs-step { bottom: calc(var(--bottom) + 84px); }
+      #at-lakes .rs-sub { display: none; } /* room for the notice */
+      #at-lakes .rs-stat { top: calc(var(--top) + 196px); }
+      .rs-notice { margin-top: 10px; max-width: none; padding: 5px 10px; font-size: 11px; line-height: 1.4; }
       .rs-place { font-size: 10px; }
       .rs-place.big { font-size: 12px; }
       .rs-place.state { font-size: 9px; }
@@ -335,9 +380,10 @@ const ld = [
       .st-title + *, .st-title + .st-cap, .st-title + .st-post { margin-top: 10px; }
       .st-title { white-space: nowrap; line-height: 1; }
       .st-post { max-width: 70vw; }
-      .rs-stat, #himachal .rs-stat { top: auto; left: auto; right: var(--pad); display: block; text-align: right; }
+      .rs-stat, #himachal .rs-stat, .atlas .rs-stat, #at-lakes .rs-stat { top: auto; left: auto; right: var(--pad); display: block; text-align: right; }
       .rs-step, #himachal .rs-step { right: auto; }
       .rs-attr { left: auto; text-align: right; }
+      .rs-notice { margin-top: 8px; max-width: 34vw; padding: 5px 10px; font-size: 11px; line-height: 1.35; }
       .rs-more { position: static; display: inline-block; }
       .rs-legend { width: auto; justify-content: flex-end; }
       .rs-bar i { width: 18px; } .rs-bar i.on { width: 28px; }
@@ -355,7 +401,7 @@ const ld = [
       .rs-title { margin-top: 4px; font-size: min(4vw, 9vh); }
       .rs-sub, .rs-eq { display: none; }
       .rs-more { margin-top: 6px; font-size: 11px; }
-      .rs-step, #himachal .rs-step { bottom: 52px; width: min(400px, 42vw); }
+      .rs-step, #himachal .rs-step, .atlas .rs-step, #at-kerala .rs-step { bottom: 52px; width: min(400px, 42vw); }
       .rs-name { margin-top: 4px; font-size: min(22px, 5.4vh); }
       .rs-text { margin-top: 6px; min-height: 0; font-size: 12px; line-height: 1.45; }
       .rs-bar { margin-top: 8px; }
@@ -365,7 +411,10 @@ const ld = [
       .rs-unit .swap, .rs-unit .swap-layer { white-space: normal; }
       .rs-legend { margin-top: 6px; font-size: 10px; gap: 4px 10px; }
       .rs-attr { bottom: 18px; right: calc(var(--pad) + 250px); font-size: 9px; max-width: 46vw; } /* beside "Made by" */
-      #himachal .rs-stat { bottom: 74px; }
+      #himachal .rs-stat, .atlas .rs-stat, #at-lakes .rs-stat { bottom: 74px; }
+      .atlas .rs-attr { right: calc(var(--pad) + 250px); }
+      #at-kerala .rs-step { bottom: 66px; } /* four lines of credits */
+      #at-lakes .rs-pre { display: none; } /* room for the notice */
       .rs-place { font-size: 10px; }
       #outroLabel { top: 34%; width: auto; font-size: min(7vw, 13vh); white-space: nowrap; }
       #outroBtn { top: 56%; padding: 12px 30px; }
@@ -373,7 +422,7 @@ const ld = [
     }
     /* small phones on their side: no "Made by" in the footer, so the credits can sit right */
     @media (orientation: landscape) and (max-height: 600px) and (max-width: 768px) {
-      .rs-attr { right: var(--pad); max-width: 52vw; }
+      .rs-attr, .atlas .rs-attr { right: var(--pad); max-width: 52vw; }
       #hint { display: none; } /* no room for it in the header or above the credits */
     }
   </style>
@@ -535,6 +584,33 @@ const ld = [
     <div class="rs-scale" aria-hidden="true"><span></span><i></i></div>
     <div class="rs-attr">Contains modified Copernicus Sentinel data 2022-2025 · Copernicus GLO-30 · Hansen/UMD/Google/USGS/NASA · MODIS · RGI 7.0 · EC JRC/Google · ESA WorldCover · CHIRPS · © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors</div>
   </section>
+  {ATLAS.map((a) => (
+    <section id={`at-${a.key}`} class="atlas" aria-label={`Map: ${a.title}. ${a.sub}`}>
+      <div class="rs-head">
+        <div class="rs-pre" data-reveal-rs="Maps"></div>
+        <div class="rs-title" data-reveal-rs={a.title}></div>
+        <div class="rs-sub" data-reveal-rs={a.sub}></div>
+        <a class="rs-more" href={`/work/maps/#${a.id}`} aria-label={`See the maps: ${a.title}`}>See the maps <span aria-hidden="true">→</span></a>
+        {a.notice && <p class="rs-notice">{a.notice}</p>}
+      </div>
+      <div class="rs-eq" aria-hidden="true"></div>
+      <div class="rs-step">
+        <div class="rs-idx"></div>
+        <div class="rs-name"></div>
+        <div class="rs-text"></div>
+        <div class="rs-bar"></div>
+      </div>
+      <div class="rs-stat">
+        <div class="rs-num">0</div>
+        <div class="rs-unit"></div>
+        <div class="rs-legend"></div>
+      </div>
+      <div class="rs-places" aria-hidden="true"></div>
+      <div class="rs-north" aria-hidden="true"><svg viewBox="0 0 20 40"><text x="10" y="9" text-anchor="middle">N</text><path class="nf" d="M10 13 L15 38 L10 33 Z" /><path class="no" d="M10 13 L5 38 L10 33 Z" /></svg></div>
+      <div class="rs-scale" aria-hidden="true"><span></span><i></i></div>
+      <div class="rs-attr" set:html={a.credits} />
+    </section>
+  ))}
   <div id="outroLabel"></div>
   <a id="outroBtn" href="https://www.linkedin.com/in/alrightansh/" rel="noopener">Say hello</a>
   <a id="outroWork" href="/work/">Or read the case studies</a>

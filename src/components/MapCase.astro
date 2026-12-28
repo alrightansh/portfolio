@@ -27,7 +27,7 @@ const links = (i) => [
       <div>
         <Figure src={m.img.src} w={m.img.w} h={m.img.h} widths={[800, 1600, 3200]} alt={m.img.alt} caption={m.img.caption}
           sizes="(max-width: 1100px) 100vw, 55vw" />
-        <div class="case-links">{links(m.img).map((l) => <a class="link" href={l.href} target="_blank" rel="noopener" aria-label={`${l.text}: ${m.img.caption}`}>{l.text} <span class="arr ne" aria-hidden="true">↗</span></a>)}</div>
+        <div class="case-links">{links(m.img).map((l) => <a class="link" href={l.href} target="_blank" rel="noopener" aria-label={`${l.text}: ${m.img.caption}`}>{l.text} <span class="arr ne" aria-hidden="true">↗</span></a>)}<a class="link" href={`/#${m.id}`}>Fly to it in 3D <span class="arr" aria-hidden="true">→</span></a></div>
         <div class="stats" data-items="fade">
           {m.stats.map((s) => <div><div class="stat-num">{s.num}</div><div class="stat-unit">{s.unit}</div></div>)}
         </div>
