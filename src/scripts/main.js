@@ -120,8 +120,9 @@ const audioLabel = swapper($("audioLabel"));
 function flyTo(i) {
   target = Math.max(0, Math.min(MAX_SCROLL, scrollFor(CAM0 - (stationZ[i] + 3.3))));
 }
+const hashStation = () => STATIONS.findIndex((s) => s.id && s.id === decodeURIComponent(location.hash.slice(1)));
 function flyToHash() {
-  const i = STATIONS.findIndex((s) => s.id && s.id === decodeURIComponent(location.hash.slice(1)));
+  const i = hashStation();
   if (i >= 0) flyTo(i);
 }
 addEventListener("hashchange", () => { if (introDone) flyToHash(); });
@@ -327,7 +328,10 @@ function frame(now) {
   const ambientDt = motionPaused ? 0 : dt; // paused: the terrain, dust and stations hold still
   const { camZ, tunnel, time } = world.update(ambientDt, { w, orbitPitch: orbit.pitch, orbitYaw: orbit.yaw, velFx: vel.fx, calm }, intro);
   if (stations) stations.update(ambientDt, camZ, time, world.pointerNDC, world.presence, world.speedFactor);
-  if (booted && (++stopTick & 15) === 0) manageStops(camZ, CAM0 - distFor(target));
+  if (booted && (++stopTick & 15) === 0) {
+    const linked = introDone ? -1 : hashStation(); // a deep link's map loads first, not the start of the flight
+    manageStops(camZ, linked >= 0 ? stationZ[linked] : CAM0 - distFor(target));
+  }
   let pinned = false;
   for (const { stop, hud } of stops) {
     const q = stop.update(dt, camZ, time, world.camera);
@@ -369,7 +373,7 @@ function frame(now) {
   }
   ticks.update(fIndex, introDone && tunnel < 0.02, now);
 
-  const waiting = stopLoading() && STOP_DEFS.some((d) => d.key === loadingKey && Math.abs(camZ - d.z) < 5);
+  const waiting = stopLoading() && STOP_DEFS.some((d) => (!stopState[d.key] || stopState[d.key] === "loading") && !lost.has(STATIONS.findIndex((s) => s[d.key])) && Math.abs(camZ - d.z) < 5);
   if (waiting !== mapWait) { mapWait = waiting; $("mapWait").classList.toggle("on", waiting); }
   const hint = waiting ? "Loading the map" : camZ > 2.5 ? START_HINT : camZ > stationZ[stationZ.length - 5] - 3 ? "Keep going" : "Almost there";
   if (introDone && hint !== hintState) { hintState = hint; leftHint(hint); }
