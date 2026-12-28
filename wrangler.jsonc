@@ -13,5 +13,7 @@
     // Astro builds with trailingSlash "always": /work/ai redirects to /work/ai/, which serves work/ai/index.html.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
-  }
+  },
+  // Required by `wrangler preview`, which builds the branch previews. Empty is enough.
+  "previews": {}
 }
